@@ -1,0 +1,3 @@
+export type PauseEvent={second:number;resumed:boolean;occurredAt?:string};
+/** Maps game clock to VOD time, adding completed pause wall time before the target. */
+export function toVodSecond(gameClockSeconds:number,anchor:number,pauses:PauseEvent[]):number{let start:PauseEvent|undefined,total=0;for(const p of pauses){if(!p.resumed){start=p;continue}if(start&&gameClockSeconds>=start.second){const a=Date.parse(start.occurredAt??''),b=Date.parse(p.occurredAt??'');const elapsed=Number.isFinite(a)&&Number.isFinite(b)?(b-a)/1000:p.second-start.second;total+=Math.max(0,elapsed)}start=undefined}return anchor+gameClockSeconds+total}

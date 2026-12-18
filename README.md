@@ -1,0 +1,76 @@
+# Turning Point
+
+Turning Point helps a League of Legends coach review a match. It streams local GRID events into a game timeline, ranks up to ten moments per game and plots them on a gold-difference chart. Select a moment to inspect the reason and jump to the corresponding public broadcast when a video is available. The rules run locally and require no model, paid service or API key.
+
+## For judges: try it in 5 minutes
+
+You need Node.js 22.15+ (built-in Zstandard) and npm. No paid service, model or API key is involved.
+
+1. `npm install`
+2. `npm test` runs every test on synthetic fixtures, so it needs no GRID data.
+3. Optional, for the full dashboard: get the GRID data yourself as described in [Get the data](#get-the-data), then run `npm run tp -- batch --team "Cloud9 Kia"`.
+4. `npm run dev` and open http://127.0.0.1:5173/. Three demo series link to their public YouTube broadcasts in `data/vods.json`.
+
+Without step 3 the tests and the source still show the whole pipeline.
+
+## Get the data
+
+**GRID data is licensed for the hackathon only and is not redistributed here.** Obtain your own copy from the [official Cloud9 GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter) under its terms. Keep the starter, this project and generated output in separate sibling folders. For a fresh setup, run the following from the parent of `turning-point`. Skip the clone if you already have the data.
+
+```powershell
+git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
+git -C stl-hackathon-2026-grid-starter sparse-checkout set lol meta
+cd turning-point
+```
+
+The loader expects `lol/events_<id>_grid.jsonl.zst`, `lol/series.csv`, `meta/games.csv` and `meta/teams.csv`. Set `STL_DATA_DIR` to an absolute path to the starter root if it lives elsewhere.
+
+## Run locally
+
+Use Node.js with built-in Zstandard support (Node 22.15+ on the 22 line, tested on 26.15.0) and npm. Check support with `node -p "typeof require('node:zlib').createZstdDecompress"`. It should print `function`.
+
+```powershell
+npm install
+npm run typecheck
+npm test
+npm run tp -- batch --team "Cloud9 Kia"
+npm run dev
+```
+
+Open [the local dashboard](http://127.0.0.1:5173/) at the address printed by Vite. Choose a series and game. The list starts in time order. **By impact** ranks the same set by score. The three demo series have broadcast metadata in `data/vods.json`. YouTube playback requires internet access. If the video drifts, pause at a visible game clock, enter the clock in seconds and click **Sync**. Replays can hide the live clock. The player adds completed pause durations to the game-start offset.
+
+## Review a game
+
+Choose **Review mode** for a chronological walkthrough. Use **Prev** and **Next** or the arrow keys outside the form fields. Add a tag and a note to each moment. Annotations stay in localStorage for this browser and origin. **Export review sheet** downloads a Markdown file for the selected game with pause-adjusted video links where available. Keep sheets local and outside Git.
+
+## Compare patterns
+
+After the Cloud9 Kia batch, open **Patterns**. Filter by tournament or series. The tables count ranked moments in wins and losses. Each highlight compares the share of games containing a particular event for one side, using the largest percentage-point gaps across distinct moment types. Expand a highlight to inspect the supporting games. Games without a linked VOD still have a chart and review sheet.
+
+## CLI reference
+
+Run commands from this folder. npm compiles the CLI before each run. You can also generate a single series without running the batch.
+
+| Command | Local result |
+| --- | --- |
+| `npm run tp -- timeline 3000378` | Streams the compressed series, prints a game summary and writes `../out/3000378.json`. |
+| `npm run tp -- points 3000378` | Reads the feed, prints ranked moments and writes `../out/3000378-points.json`. |
+| `npm run tp -- batch --team "Cloud9 Kia"` | Generates both files for each matching series with finished, valid games. Prints aggregate statistics. Inspect `../out/batch-Cloud9-Kia.json` locally for outliers and failures. |
+
+Regenerate both outputs after changing the loader or detector. Keep raw feeds, generated timelines, moment files and any per-event exports out of Git. The [MIT licence](LICENSE) covers the project code. GRID data and broadcast media remain subject to their own terms.
+
+## How to interpret a moment
+
+The [detector](src/detect.ts) applies a three-sample median to the gold difference. A swing needs a change of at least 1,500 in 60 seconds that holds for 30 seconds within 30% of the gain. A comeback requires a peak lead of at least 3,000 followed by a lead change. Teamfights group three or more kills within 20 seconds. The detector also checks objective trades, aces and base structures. A base race uses a proxy that requires the winning side to lose an inhibitor within 45 seconds before the Nexus falls. These are review prompts. Scores and counts reflect the rules and top-ten cap.
+
+## Reading the map
+
+The schematic uses blue for Cloud9 Kia and orange for their opponent. Hover over the map for participant names. Kills show the killer and victim, objectives show the acting player, and fights and pushes use each participant’s first recorded position during that sequence. A gold swing or comeback shows a team snapshot at the sampled time. An inhibitor credited to a team without a player uses a labeled snapshot of the credited team. Missing positions stay unplotted.
+
+Same-team inhibitors within 60 seconds of the first are grouped before ranking. A won fight or qualifying Baron within the preceding 45 seconds joins that push. A lone inhibitor with no setup stays separate. The marker is at the first inhibitor. The chart and Patterns tab use the resulting ranked list.
+
+## Verification and project notes
+
+`npm test` runs Vitest on synthetic inputs without the starter data. For the standalone video check, leave the dashboard running on port 5173 and start `npm run dev:vod -- --port 5188` in a second terminal. Compare each selected target with the broadcast clock.
+
+See the [JetBrains log](docs/JETBRAINS.md) and [AI workflow](docs/AI_WORKFLOW.md).

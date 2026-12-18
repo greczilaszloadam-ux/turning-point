@@ -1,0 +1,34 @@
+import { defineConfig, type Plugin } from 'vite';
+import { readFile } from 'node:fs/promises';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const project = resolve(here, '..');
+const workspace = resolve(project, '..');
+const teamsFromCsv = (csv: string) => csv.split(/\r?\n/).slice(1).filter(Boolean).map(row => {
+  const cells = row.match(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)?.map(cell => cell.replace(/^,/, '').replace(/^"|"$/g, '').replace(/""/g, '"')) ?? [];
+  return { title: cells[0], id: cells[1], name: cells[2] };
+}).filter(team => team.title === 'lol');
+const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer(server) {
+  server.middlewares.use('/api', async (req, res, next) => {
+    if (req.method !== 'GET') return next();
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    try {
+      let payload: string;
+      if (url.pathname === '/vods') payload = await readFile(resolve(project, 'data/vods.json'), 'utf8');
+      else if (url.pathname === '/patterns') payload=await readFile(resolve(workspace,'out/batch-Cloud9-Kia.json'),'utf8');
+      else if (url.pathname === '/teams') payload = JSON.stringify(teamsFromCsv(await readFile(resolve(process.env.STL_DATA_DIR ?? resolve(workspace, 'stl-hackathon-2026-grid-starter'), 'meta/teams.csv'), 'utf8')));
+      else {
+        const match = url.pathname.match(/^\/(series|points)\/(\d+)$/);
+        if (!match) { res.statusCode = 404; res.end('Not found'); return; }
+        const name = match[1] === 'series' ? `${match[2]}.json` : `${match[2]}-points.json`;
+        payload = await readFile(resolve(workspace, 'out', name), 'utf8');
+      }
+      res.setHeader('content-type', 'application/json; charset=utf-8');
+      res.setHeader('cache-control', 'no-store');
+      res.end(payload);
+    } catch { res.statusCode = 404; res.setHeader('content-type', 'text/plain'); res.end('Local Turning Point output missing. Run tp timeline and tp points for this series first.'); }
+  });
+} };
+export default defineConfig({ root: here, plugins: [localDataApi], server: { host: '127.0.0.1', fs: { allow: [project] } } });

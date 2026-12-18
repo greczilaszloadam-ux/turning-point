@@ -1,0 +1,29 @@
+.app-nav{display:flex;gap:6px;margin-left:4vw}
+.app-nav button{background:transparent;color:#9eb8d0;border:1px solid transparent;cursor:pointer;padding:9px 18px;font-size:14px;border-radius:8px}
+.app-nav button[aria-pressed=true]{background:#18354f;color:#cae7ff;border-color:#285278}
+.patterns h2{font:600 23px 'Space Grotesk',sans-serif;margin:26px 0 7px}
+.patterns p,.no-video{color:#9db7cf;font-size:14px;line-height:1.55;margin:5px 0 18px}
+.patterns b{color:#56ddc1;font-weight:600}.patterns em{color:#ff95a4;font-weight:600;font-style:normal}
+.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #20384f;padding-bottom:22px}
+.filters>div{margin-right:auto}.filters h2{margin:6px 0 0}
+.filters select{padding:10px 14px;border-radius:7px;border:1px solid #2c4865;color:#d9ecff;background:#102338;max-width:100%}
+.insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.insights article,.matrix,.no-video{padding:22px}
+.patterns h3{margin:12px 0 16px;font:600 18px/1.45 'Space Grotesk',sans-serif}
+.insights h3{min-height:4.35em}
+.comparison{display:grid;grid-template-columns:52px 1fr 66px;gap:10px;align-items:center;color:#c3d6e8;font:12px 'DM Mono',monospace;margin-bottom:12px}
+.comparison>div{background:#1e3851;height:7px;border-radius:4px;overflow:hidden}
+.comparison>div>div{height:100%;background:#32c5a6}
+.comparison+.comparison>div>div{background:#f47d8f}
+.insights summary{color:#91ceff;cursor:pointer;border-top:1px solid #26425b;margin-top:20px;padding-top:14px;font-size:13px}
+.evidence{max-height:300px;overflow:auto;margin-top:12px}
+.evidence button{color:#b4cde4;display:block;width:100%;text-align:left;cursor:pointer;border:0;background:#0a1a2a;font-size:12px;padding:10px}
+.evidence span{float:right;color:#95ccff}
+.evidence button:hover{background:#194163}
+.matrix{margin-bottom:16px}.matrix h3{margin-top:0}.matrix>div{overflow:auto}
+.matrix table{width:100%;border-collapse:collapse;font:13px 'DM Mono',monospace;color:#8da7bf;white-space:nowrap}
+.matrix th,.matrix td{padding:13px 10px;text-align:right;border-top:1px solid #1e3851}
+.matrix th{font:500 14px 'DM Sans',system-ui;color:#c2d7ec;text-transform:capitalize}
+.matrix th:first-child{text-align:left}
+@media(max-width:980px){.insights{grid-template-columns:1fr}.insights h3{min-height:0}.top-meta{display:none}}
+@media(max-width:600px){.topbar{flex-wrap:wrap;height:auto;gap:10px;padding:14px 0}.app-nav{margin:0;width:100%}.app-nav button{flex:1}.filters select{width:100%}}

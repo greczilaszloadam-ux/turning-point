@@ -1,0 +1,134 @@
+[
+  {
+    "seriesId": "3000372",
+    "date": "2026-09-19T20:00:00Z",
+    "opponent": "LYON",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 1,
+    "youtubeUrl": "https://www.youtube.com/watch?v=2vWB61NJx0w",
+    "gameStartVideoSecond": 530,
+    "confidence": "high",
+    "offsetConfidence": "high"
+  },
+  {
+    "seriesId": "3000372",
+    "date": "2026-09-19T20:00:00Z",
+    "opponent": "LYON",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 2,
+    "youtubeUrl": "https://www.youtube.com/watch?v=2vWB61NJx0w",
+    "gameStartVideoSecond": 3381,
+    "confidence": "high",
+    "offsetConfidence": "high"
+  },
+  {
+    "seriesId": "3000372",
+    "date": "2026-09-19T20:00:00Z",
+    "opponent": "LYON",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 3,
+    "youtubeUrl": "https://www.youtube.com/watch?v=2vWB61NJx0w",
+    "gameStartVideoSecond": 6369,
+    "confidence": "high",
+    "offsetConfidence": "high"
+  },
+  {
+    "seriesId": "3000372",
+    "date": "2026-09-19T20:00:00Z",
+    "opponent": "LYON",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 4,
+    "youtubeUrl": "https://www.youtube.com/watch?v=2vWB61NJx0w",
+    "gameStartVideoSecond": 9674,
+    "confidence": "high",
+    "offsetConfidence": "high"
+  },
+  {
+    "seriesId": "3000374",
+    "date": "2026-09-27T20:00:00Z",
+    "opponent": "Team Liquid Alienware",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 1,
+    "youtubeUrl": "https://www.youtube.com/watch?v=xd_fJRWZuVI",
+    "gameStartVideoSecond": 6106,
+    "confidence": "high",
+    "offsetConfidence": "high"
+  },
+  {
+    "seriesId": "3000374",
+    "date": "2026-09-27T20:00:00Z",
+    "opponent": "Team Liquid Alienware",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 2,
+    "youtubeUrl": "https://www.youtube.com/watch?v=xd_fJRWZuVI",
+    "gameStartVideoSecond": 9073,
+    "confidence": "high",
+    "offsetConfidence": "medium"
+  },
+  {
+    "seriesId": "3000374",
+    "date": "2026-09-27T20:00:00Z",
+    "opponent": "Team Liquid Alienware",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 3,
+    "youtubeUrl": "https://www.youtube.com/watch?v=xd_fJRWZuVI",
+    "gameStartVideoSecond": 11975,
+    "confidence": "high",
+    "offsetConfidence": "medium"
+  },
+  {
+    "seriesId": "3000374",
+    "date": "2026-09-27T20:00:00Z",
+    "opponent": "Team Liquid Alienware",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 4,
+    "youtubeUrl": "https://www.youtube.com/watch?v=xd_fJRWZuVI",
+    "gameStartVideoSecond": 14415,
+    "confidence": "high",
+    "offsetConfidence": "high"
+  },
+  {
+    "seriesId": "3000378",
+    "date": "2026-10-03T20:00:00Z",
+    "opponent": "LYON",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 1,
+    "youtubeUrl": "https://www.youtube.com/watch?v=HK3AN671WX0",
+    "gameStartVideoSecond": 7752,
+    "confidence": "high",
+    "offsetConfidence": "high"
+  },
+  {
+    "seriesId": "3000378",
+    "date": "2026-10-03T20:00:00Z",
+    "opponent": "LYON",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 2,
+    "youtubeUrl": "https://www.youtube.com/watch?v=HK3AN671WX0",
+    "gameStartVideoSecond": 10841,
+    "confidence": "high",
+    "offsetConfidence": "medium"
+  },
+  {
+    "seriesId": "3000378",
+    "date": "2026-10-03T20:00:00Z",
+    "opponent": "LYON",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 3,
+    "youtubeUrl": "https://www.youtube.com/watch?v=HK3AN671WX0",
+    "gameStartVideoSecond": 14387,
+    "confidence": "high",
+    "offsetConfidence": "medium"
+  },
+  {
+    "seriesId": "3000378",
+    "date": "2026-10-03T20:00:00Z",
+    "opponent": "LYON",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 4,
+    "youtubeUrl": "https://www.youtube.com/watch?v=HK3AN671WX0",
+    "gameStartVideoSecond": 17981,
+    "confidence": "high",
+    "offsetConfidence": "high"
+  }
+]

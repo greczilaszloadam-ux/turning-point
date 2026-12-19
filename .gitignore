@@ -5,3 +5,5 @@ out/
 *.jsonl
 stl-hackathon-2026-grid-starter/
 .idea/
+test-results/
+playwright-report/

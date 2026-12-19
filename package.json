@@ -11,7 +11,8 @@
     "dev": "vite --config web/vite.config.ts",
     "dev:vod": "vite --config spikes/vod-sync/vite.config.ts",
     "pretp": "tsc -p tsconfig.cli.json",
-    "guard": "node scripts/guard.mjs"
+    "guard": "node scripts/guard.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "lucide-react": "0.468.0",
@@ -19,6 +20,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.0.0",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",

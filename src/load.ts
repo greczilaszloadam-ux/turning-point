@@ -1,6 +1,7 @@
 import {createReadStream} from 'node:fs';
 import {createZstdDecompress} from 'node:zlib';
 import {createInterface} from 'node:readline';
+import {nearbyPlayers} from './presence.js';
 import {basename} from 'node:path';
 import type {Envelope,SeriesTimeline,GameTimeline,Mark,Entity} from './types.js';
 
@@ -62,9 +63,14 @@ export async function loadSeries(path:string):Promise<SeriesTimeline>{
         }
       }
       const {actor,target,type}=ev;
+      const nearby=()=>{
+        const center=target?.state?.game?.position??target?.state?.position??actor?.state?.game?.position??actor?.state?.position;
+        const roster=ts.flatMap(t=>(t.players??[]).flatMap((p:any)=>mark(p.position,p.name??p.id,t.id)));
+        return nearbyPlayers(center,[...actorMarks(actor),...actorMarks(target),...roster]);
+      };
       if(type==='player-killed-player'){
         const players=[...actorMarks(actor),...actorMarks(target)];
-        game.kills.push({second,killer:actor?.state?.name??actor?.id,victim:target?.state?.name??target?.id,
+        game.kills.push({nearby:nearby(),second,killer:actor?.state?.name??actor?.id,victim:target?.state?.name??target?.id,
           team:actor?.state?.teamId,position:actor?.state?.game?.position??actor?.state?.position??target?.state?.game?.position??target?.state?.position,players});
       }
       if(type.startsWith('player-completed-slay')||/^(team|player)-completed-destroy/.test(type)){
@@ -72,7 +78,7 @@ export async function loadSeries(path:string):Promise<SeriesTimeline>{
         const teamSnapshot=type==='team-completed-destroyFortifier'
           ? (actor?.state?.game?.players??[]).flatMap((p:any)=>mark(p.position,p.name??p.id,team))
           : undefined;
-        game.objectives.push({second,kind:type,team:team==null?undefined:String(team),players:actorMarks(actor),teamSnapshot});
+        game.objectives.push({nearby:nearby(),second,kind:type,team:team==null?undefined:String(team),players:actorMarks(actor),teamSnapshot});
       }
       if(type==='series-paused-game'||type==='series-resumed-game')
         game.pauses.push({second,resumed:type==='series-resumed-game',occurredAt:env.occurredAt});

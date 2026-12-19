@@ -40,8 +40,8 @@ export function formatSheet({seriesId,game,points,vod,anchor,teams,read}:Sheet){
 export function downloadSheet(sheet:Sheet) {
   downloadMarkdown(formatSheet(sheet),'review-'+sheet.seriesId+'-g'+sheet.game.gameNumber+'.md');
 }
-export function downloadMarkdown(text:string,filename:string) {
-  const url=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
+export function downloadMarkdown(text:string,filename:string,mime='text/markdown') {
+  const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));
   const link=document.createElement('a');
   link.href=url;
   link.download=filename;

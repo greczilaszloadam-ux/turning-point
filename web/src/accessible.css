@@ -1,0 +1,129 @@
+/* Type scales for normal and enlarged text. Keep chromatic fills off text labels. */
+.app-shell{--title:24px;--heading:18px;--body:15px;--row:14px;--small:12px;
+  --fg:#f9fafb;--muted:#bad0e6;--line:#769abc;color:var(--fg);font-size:var(--body)}
+.app-shell.larger{--title:28px;--heading:22px;--body:18px;--row:16px;--small:14px}
+.app-shell :is(button,input,select,textarea,summary){font-size:var(--row)}
+.app-shell :is(button,select,input,summary,.video-card a,.film a){min-height:44px;min-width:44px;touch-action:manipulation}
+.app-shell :is(button,select,summary,a,textarea,input):focus-visible{outline:3px solid #ffe192;outline-offset:2px}
+.app-shell :is(button:disabled,.moment-row:disabled){opacity:1;color:#acc3d8;background:#182c40;border-style:dashed;cursor:not-allowed}
+.app-shell :is(input,textarea)::placeholder{opacity:1;color:var(--muted)}
+.app-shell :is(select,input,textarea,.review textarea){color:var(--fg);border-color:var(--line);font-size:var(--body)}
+.app-shell h1{font-size:var(--title)}
+.app-shell :is(h2,h3,.section-heading h2,.guide h2,.film h2,.review h2){font-size:var(--heading);line-height:1.35}
+.app-shell :is(.moment-title,.moment-reason,.review label,.toolbar label,.sync-box label,.matrix th,.matrix td,.explanation,.evidence-body dt,.evidence-body strong,.map-key,.step-track,.review-nav){font-size:var(--row);color:var(--fg)}
+.app-shell :is(.sync-box p,.patterns p,.film p,.no-video,.empty,.error,.guide p,.film-body,.video-card a,.guide dl,.review textarea){font-size:var(--body);line-height:1.5}
+.app-shell :is(.eyebrow,.pill,.top-meta,.chart-axis,.chart-legend,.moments-foot,.series-note,.moment-meta,.moment-meta b,.moment-time,.map-key small,footer,.game-tabs button span,.review small,.review-status,.sync-box small,.sync-state,.comparison,.explanation summary span,.evidence-body small,.evidence-body .chart-axis){
+  font-size:var(--small);line-height:1.45;color:var(--muted)}
+.app-shell :is(.app-nav button,.game-tabs button,.ordering button,.video-card a,.map-key span,.jump,.explanation summary,.insights summary){color:var(--fg)}
+.app-shell :is(.app-nav button,.game-tabs button,.ordering button)[aria-pressed=true],.app-shell .game-tabs button.active{background:#234565;color:#fff;box-shadow:inset 0 -3px #8acbff}
+.app-shell :is(.app-nav,.ordering,.sync-control,.guide-actions,.game-tabs,.review-nav){gap:8px}
+.app-shell .app-nav{margin-left:12px}
+.app-shell .topbar{height:auto;min-height:92px;flex-wrap:wrap;gap:12px;padding:14px 0}
+.app-shell .top-meta{letter-spacing:0;max-width:210px}
+.size-button,.help-button,.detail-tabs button,.detail-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#f9fafb;background:#102944;cursor:pointer;border:1px solid #779cbc;border-radius:8px;padding:8px 12px}
+.size-button[aria-pressed=true],.detail-tabs button[aria-pressed=true]{color:#091624;background:#a6d9ff}
+.app-shell .toolbar{gap:12px}
+.app-shell .toolbar select{max-width:100%;padding-right:10px}
+.app-shell .game-tabs{overflow-x:auto;padding:3px}
+.app-shell .game-tabs button{white-space:nowrap;border-radius:6px 6px 0 0}
+.app-shell .video-card a,.app-shell .film a{display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.app-shell .evidence button{margin:8px 0}
+.app-shell .moment-row{border:1px solid transparent;border-radius:9px;align-items:start;padding:12px 8px;gap:12px}
+.app-shell .moment-list{padding:4px 6px;max-height:840px}
+.app-shell .moment-list article{margin-bottom:10px;border-bottom:1px solid #35516c}
+.app-shell .moment-title,.map-key span{display:inline-flex;align-items:center;gap:8px}
+.moment-title{text-transform:capitalize}
+.app-shell .moment-reason{line-height:1.48}
+.app-shell .moment-row[aria-pressed=true]{border-color:#95d1ff}
+.app-shell .explanation{margin:8px 8px 12px}
+.app-shell .explanation summary,.app-shell .insights summary{padding:12px 0;line-height:1.4}
+.app-shell .explanation summary span{padding:0 0 0 6px}
+.app-shell .guide,.app-shell .film{color:#f9fafb}
+.app-shell .review-nav{flex-wrap:wrap}
+.app-shell .chart-legend{margin:5px 0}
+.app-shell .plot{position:relative;margin:8px 0}
+.plot>svg{display:block;position:absolute;inset:0;max-width:100%}
+.plot .zero-line{stroke:#829cb7}
+.plot .gold-line{stroke:#a7d8ff;stroke-width:2.5}
+.app-shell .plot-mark{position:absolute;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;width:44px;height:44px;border-radius:50%;border:0}
+.symbol-badge{width:26px;height:26px;display:inline-grid;place-items:center;flex-shrink:0;position:relative;color:white;border:1px solid #f9fafb;border-radius:8px}
+.symbol-badge .reversal{position:absolute;right:-6px;bottom:-5px;padding:1px;border-radius:50%;background:#15803d;outline:1px solid #fff}
+.plot-mark .symbol-badge{width:30px;height:30px;box-shadow:0 2px 6px #0007;border-radius:50%}
+.plot-mark:hover .symbol-badge,.plot-mark[aria-pressed=true] .symbol-badge{outline:3px solid #ffe192;outline-offset:2px}
+.focus-pane{min-width:0;display:grid;gap:16px;align-content:start}
+.focus-pane:empty{display:none}
+.focus-evidence{padding:18px}
+.detail-tabs{display:none}
+.detail-link{width:100%;margin:8px 0 12px;color:#d4ebff;border-color:#587897}
+.app-shell .map-key{gap:10px}
+.app-shell .matrix>div{overflow-x:auto}
+.app-shell .matrix th,.app-shell .matrix td{white-space:nowrap}
+.app-shell .film-body{min-height:0}
+.app-shell .film-controls{gap:8px}
+.app-shell .film header{flex-shrink:0}
+.app-shell .main-column,.app-shell .moments-card,.app-shell .side,.app-shell .chart-card,.app-shell .video-card,.app-shell .toolbar>div{min-width:0}
+@media(min-width:1025px) and (max-width:1270px){
+  .app-shell .dashboard{grid-template-columns:minmax(0,1.35fr) minmax(365px,1fr)}
+  .app-shell .video-layout{grid-template-columns:1fr}
+  .app-shell .top-meta{display:none}
+  .app-shell .size-button{margin-left:auto}
+}
+@media(max-width:1024px){
+  .app-shell{padding:0 20px}
+  .app-shell .dashboard,.app-shell .dashboard.reviewing{display:flex;flex-direction:column;gap:18px}
+  .app-shell .main-column,.app-shell .reviewing .main-column{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .app-shell .side,.app-shell .reviewing .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+  .app-shell .focus-pane,.app-shell .reviewing .focus-pane{grid-column:2;grid-row:1}
+  .app-shell .moments-card{grid-column:1;grid-row:1;padding:16px}
+  .app-shell .review{order:-1}
+  .app-shell .video-card{order:-2}
+  .app-shell .top-meta,.app-shell .series-note{display:none}
+  .app-shell .size-button{margin-left:auto}
+  .app-shell .help-button,.app-shell .app-nav{margin-left:0}
+  .app-shell .app-nav button{padding:8px 10px}
+  .app-shell .toolbar>div:first-child{flex:1}
+  .app-shell .toolbar select{min-width:0;width:100%}
+  .app-shell .no-video{margin:0;padding:14px 18px}
+  .app-shell .video-layout,.app-shell .reviewing .video-layout{grid-template-columns:1fr}
+  .app-shell .chart-card{padding:16px 20px}
+  .app-shell .matrix{padding:14px}
+  .app-shell .matrix th,.app-shell .matrix td{padding:12px 5px}
+  .app-shell .matrix th{white-space:normal}
+  .app-shell .sync-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+  .app-shell .sync-box :is(p,small,.sync-state){grid-column:1/-1;margin:0}
+  .app-shell .sync-box .sync-control{grid-row:4}
+  .app-shell .sync-box label{margin:0}
+  .app-shell .film{max-height:96dvh}
+}
+@media(max-width:840px){
+  .app-shell .side,.app-shell .reviewing .side{grid-template-columns:minmax(0,1fr)}
+  .app-shell .detail-tabs{display:flex;gap:8px;grid-row:1;grid-column:1}
+  .detail-tabs button{flex:1;scroll-margin-top:12px}
+  .app-shell .side .moments-card,.app-shell .side .focus-pane{grid-area:2/1}
+  .app-shell .side.show-detail .moments-card,.app-shell .side:not(.show-detail) .focus-pane{display:none}
+  .app-shell .topbar .eyebrow{max-width:170px;letter-spacing:.04em}
+  .app-shell .topbar{gap:8px}
+  .app-shell .toolbar{gap:8px}
+}
+@media(max-width:730px){
+  .app-shell{padding:0 12px}
+  .app-shell .app-nav{order:5;flex:1 0 100%}
+  .app-shell .app-nav button{flex:1}
+  .app-shell .toolbar>div:first-child{flex:1 0 100%}
+  .app-shell .toolbar button{flex:1}
+  .app-shell .sync-box,.app-shell .reviewing .sync-box{display:block}
+  .app-shell .sync-box label{margin:8px 0}
+  .app-shell .chart-legend{flex-wrap:wrap}
+  .app-shell .map-block{flex-basis:56px}
+  .app-shell .map-block svg{width:56px;height:56px}
+  .app-shell .film-controls,.app-shell .film header{padding:10px}
+  .app-shell .film header h2{font-size:16px}
+  .app-shell .film-controls button{flex:1 0 35%}
+  .app-shell .focus-evidence{padding:10px}
+  .app-shell .game-tabs button{padding:8px}
+  .app-shell .review-nav button{padding:8px}
+}
+@media(forced-colors:active){.symbol-badge,.plot-mark{border:2px solid ButtonText}}
+.share{margin-top:16px;border-top:1px solid #52799a}
+.share summary{cursor:pointer;padding:12px 0}
+.share button{width:100%;margin-bottom:8px}

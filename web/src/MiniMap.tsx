@@ -1,3 +1,4 @@
+import {teamColors} from './visual.js';
 import React from 'react';
 import {projectMark,type Moment} from './model.js';
 
@@ -17,8 +18,14 @@ export function MiniMap({point,teams}:{point:Moment;teams:Record<string,string>}
     <path d="M20 33 L20 62 32 48 M67 52 L80 38 80 68 M33 20 L62 20 48 32 M39 80 L68 80 52 68" fill="#174440"/>
     <path d="M5 72 L28 95 H9 Q5 95 5 91Z M72 5 L95 28 V9 Q95 5 91 5Z" fill="#547471"/>
     <path d="M12 83 l5 5 -5 5 -5 -5Z M88 7 l5 5 -5 5 -5 -5Z" fill="#bfd0c9"/>
-    {marks.map((m,i)=><circle key={i} cx={m.x} cy={m.y} r="4.3" stroke="#041220" strokeWidth="1.5"
-      fill={['Cloud9 Kia','Blue Demo'].includes(m.team)?'#50d5ff':'#ff9676'}><title>{m.name} · {m.team}</title></circle>)}
+    {marks.map((m,i)=>{
+      const names=Object.values(teams);
+      const blue=m.team===(names.find(n=>['Cloud9 Kia','Blue Demo'].includes(n))??names[0]);
+      return <g key={i} transform={'translate('+m.x+' '+m.y+')'} stroke="#fff" strokeWidth="1.4" fill={teamColors[blue?0:1]}>
+        <title>{m.name} · {m.team}</title>
+        {blue?<circle r="4.3"/>:<path d="M0 -5 L5 0 0 5 -5 0Z"/>}
+      </g>;
+    })}
     {point.mapSource==='credited team snapshot'&&<g><rect x="18" y="40" width="64" height="19" rx="4" fill="#061321"/><text x="50" y="54" fontSize="12" textAnchor="middle" fill="#fff">Team</text></g>}
     {!marks.length&&<text x="50" y="55" fontSize="12" textAnchor="middle" fill="white">No data</text>}
   </svg>;

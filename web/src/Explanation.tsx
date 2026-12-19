@@ -1,3 +1,4 @@
+import {SimilarGames} from './SimilarGames.js';
 import React from 'react';
 import {MiniMap} from './MiniMap.js';
 import {explain} from './explain.js';
@@ -10,12 +11,13 @@ const [engine]=Object.values(import.meta.glob<Probability>('../../src/winprob.ts
 const [weights]=Object.values(import.meta.glob('../../src/winprob-model.json',{eager:true,import:'default'}));
 const signed=(n:number)=>(n>0?'+':'')+n.toLocaleString('en-US');
 const time=(s:number)=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-export function Explanation({point:p,game,teams}:{point:Moment;game:Game;teams:Record<string,string>}){
+export function Explanation({point:p,game,teams,expanded}:{point:Moment;game:Game;teams:Record<string,string>;expanded?:boolean}){
   const d=explain(p,game);
   const side=Object.keys(game.gold[0]?.teams??{})[0];
-  const chance=engine&&weights&&side?engine.winSwing(weights,game,p.gameClockSecond,side):undefined;
+  const perspective=p.team??side;
+  const chance=engine&&weights&&perspective?engine.winSwing(weights,game,p.gameClockSecond,perspective):undefined;
   const span=d.gold.length>1?signed(d.gold[0].difference)+' → '+signed(d.gold.at(-1)!.difference):'No gold samples';
-  return <details className="explanation">
+  return <details className="explanation" open={expanded}>
     <summary>Why this moment?<span>{d.score} pts</span></summary>
     <div className="evidence-body">
       <dl>
@@ -40,8 +42,9 @@ export function Explanation({point:p,game,teams}:{point:Moment;game:Game;teams:R
       <div className="chart-axis"><span>{time(d.start)}</span><span>Moment {time(p.gameClockSecond)}</span><span>{time(d.end)}</span></div></>}
       <h3>Win chance before / after</h3>
       {chance&&Number.isFinite(chance.before+chance.after)?
-        <div>{teams[side]} · {(chance.before*100).toFixed(1)}% → {(chance.after*100).toFixed(1)}% <small>Estimate · −5s to +60s, within game limits</small></div>
+        <div>{teams[perspective]} · {(chance.before*100).toFixed(1)}% → {(chance.after*100).toFixed(1)}% <small>Estimate · −5s to +60s, within game limits</small></div>
         :<div>Model unavailable for this game.</div>}
+      <SimilarGames note={p.whatIf}/>
     </div>
   </details>;
 }

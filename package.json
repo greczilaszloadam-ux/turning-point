@@ -3,6 +3,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "scout": "tsc -p tsconfig.scout.json && node dist/scout/scripts/scout.js",
     "batch:c9": "npm run tp -- batch --team \"Cloud9 Kia\"",
     "tp": "node dist/cli.js",
     "demo:data": "node --experimental-strip-types scripts/demo-data.ts",

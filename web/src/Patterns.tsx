@@ -1,3 +1,5 @@
+import {downloadMarkdown} from './review.js';
+import {weeklySummary,weekWindow} from '../../src/weekly.js';
 import React,{useMemo,useState} from 'react';
 import {patterns,label,type Match,type Example} from '../../src/patterns.js';
 import './patterns.css';
@@ -10,6 +12,7 @@ export function Patterns({matches,onPick}:{matches:Match[];onPick:(e:Example)=>v
   const games=subset.filter(g=>!series||g.seriesId===series);
   const report=useMemo(()=>patterns(games),[matches,series,split]);
   const {types,wins,losses,top,decisiveRows,phaseRows,objectiveRows}=report;
+  const week=weekWindow(games);
   const matrix=(title:string,rows:typeof phaseRows)=><section className="card matrix">
     <h3>{title}</h3>
     <div><table><thead><tr><th>Moments</th>{types.map(t=><th key={t}>{label(t)}</th>)}</tr></thead>
@@ -25,6 +28,8 @@ export function Patterns({matches,onPick}:{matches:Match[];onPick:(e:Example)=>v
       <select aria-label="Filter series" value={series} onChange={e=>setSeries(e.target.value)}>
         <option value="">All series</option>
         {[...new Map(subset.map(g=>[g.seriesId,g])).values()].map(g=><option value={g.seriesId} key={g.seriesId}>{g.date.slice(0,10)} · {g.opponent}</option>)}</select>
+      {week&&!demo&&<button className="film-launch" title={'Download '+week.from+' to '+week.to+' for this selection'}
+        onClick={()=>downloadMarkdown(weeklySummary(games,{team:'Cloud9 Kia'}),'weekly-Cloud9-Kia-'+week.to+'.md')}>Weekly summary ↓</button>}
     </div>
     <h2>What changed between wins and losses?</h2>
     <p>Largest gaps in the share of games with a ranked moment before 25:00 or at the game's first decisive moment. Base pushes, inhibitors and the Nexus are left out because they follow from a lead rather than create one. Each game counts once per pattern, one highlight per type, with at least eight games behind a sentence in a full split. These are associations, not causes.</p>

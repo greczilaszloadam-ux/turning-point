@@ -1,9 +1,11 @@
+import {discordReview,htmlReview} from './share.js';
+import {downloadMarkdown} from './review.js';
 import {MiniMap} from './MiniMap.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {downloadSheet,empty,loadReview,reviewKey,tags,type Annotation,type Sheet} from './review.js';
 import type {Moment} from './model.js';
 
-type Props=Omit<Sheet,'read'> & {selected:Moment;pick:(m:Moment)=>void};
+type Props=Omit<Sheet,'read'> & {sheets:Omit<Sheet,'read'>[];selected:Moment;pick:(m:Moment)=>void};
 export type ReviewHandle={action:(key:'T'|'N'|'E')=>void};
 export const Review=React.forwardRef<ReviewHandle,Props>(function Review(props,ref){
   const tag=useRef<HTMLSelectElement>(null),note=useRef<HTMLTextAreaElement>(null);
@@ -25,6 +27,9 @@ export const Review=React.forwardRef<ReviewHandle,Props>(function Review(props,r
     }
     return draft.current.get(key)!;
   };
+  const [whole,scope]=useState(false);
+  const [messages,show]=useState(false);
+  const sheets=(whole?props.sheets:[props]).map(s=>({...s,read}));
   const entry=read(selected);
   function edit(patch:Partial<Annotation>){
     const value={...entry,...patch};
@@ -51,5 +56,15 @@ export const Review=React.forwardRef<ReviewHandle,Props>(function Review(props,r
     <div className="review-status" role="status">{warning?'Storage unavailable. Export before leaving this game.':progress+' annotated · Saved in this browser'}</div>
     <button className="export" onClick={()=>downloadSheet({...props,read})}>Export review sheet ↓</button>
     <small>Markdown · Local use only</small>
+    <details className="share">
+      <summary>Share or print review</summary>
+      <label>Include<select value={whole?'all':'one'} onChange={e=>scope(e.target.value==='all')}>
+        <option value="one">Current game</option><option value="all">Entire series</option>
+      </select></label>
+      <button onClick={()=>downloadMarkdown(htmlReview(sheets),'review-'+seriesId+(whole?'':'-g'+props.game.gameNumber)+'.html','text/html')}>HTML · Print to PDF ↓</button>
+      <button aria-expanded={messages} onClick={()=>show(!messages)}>Discord text</button>
+      {messages&&discordReview(sheets).map((text,i)=><label key={i}>Message {i+1} · {text.length}/2000<textarea readOnly rows={5} value={text} onFocus={e=>e.target.select()}/></label>)}
+      <small>Keep licensed game data local. Nothing is sent.</small>
+    </details>
   </section>;
 });

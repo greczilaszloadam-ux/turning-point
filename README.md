@@ -88,3 +88,7 @@ Same-team inhibitors within 60 seconds of the first are grouped before ranking. 
 `npm test` runs Vitest on synthetic inputs without the starter data. For the standalone video check, leave the dashboard running on port 5173 and start `npm run dev:vod -- --port 5188` in a second terminal. Compare each selected target with the broadcast clock.
 
 See the [JetBrains log](docs/JETBRAINS.md) and [AI workflow](docs/AI_WORKFLOW.md).
+
+### Opponent scouting
+
+Run `npm run scout` from the project directory with the licensed starter available. This indexes valid finished LoL games for every team under `../out/scout/`. Keep this local directory out of version control. Rebuild after changing detector rules. Open Patterns → Scouting and choose a team. The synthetic demo builds its own scouting data in memory. Broadcast links use measured anchors and pauses. A Local button opens the corresponding game clock position when video is missing.

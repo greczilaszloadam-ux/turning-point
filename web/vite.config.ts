@@ -1,3 +1,4 @@
+import {scoutGame,type ScoutGame} from '../src/scout.js';
 import {loadSeries} from '../src/load.js';
 import {detectMoments} from '../src/detect.js';
 import {describeGame,type Match} from '../src/patterns.js';
@@ -20,13 +21,15 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
     try {
       let payload: string;
       if (url.pathname === '/vods') payload = await readFile(resolve(project, 'data/vods.json'), 'utf8');
+      else if (url.pathname === '/scout') payload=await readFile(resolve(workspace,'out/scout/index.json'),'utf8');
       else if (url.pathname === '/patterns') payload=await readFile(resolve(workspace,'out/batch-Cloud9-Kia.json'),'utf8');
       else if (url.pathname === '/teams') payload = JSON.stringify(teamsFromCsv(await readFile(resolve(process.env.STL_DATA_DIR ?? resolve(workspace, 'stl-hackathon-2026-grid-starter'), 'meta/teams.csv'), 'utf8')));
       else {
         const match = url.pathname.match(/^\/(series|points)\/(\d+)$/);
         if (!match) { res.statusCode = 404; res.end('Not found'); return; }
         const name = match[1] === 'series' ? `${match[2]}.json` : `${match[2]}-points.json`;
-        payload = await readFile(resolve(workspace, 'out', name), 'utf8');
+        payload = await readFile(resolve(workspace,'out',name),'utf8')
+          .catch(()=>readFile(resolve(workspace,'out/scout',name),'utf8'));
       }
       res.setHeader('content-type', 'application/json; charset=utf-8');
       res.setHeader('cache-control', 'no-store');
@@ -37,6 +40,7 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
 async function syntheticApi():Promise<Plugin>{
   const data=new Map<string,unknown>();
   const matches:Match[]=[];
+  const scout:ScoutGame[]=[];
   data.set('/teams',['Blue','Red'].map(id=>({id,name:id+' Demo'})));
   data.set('/vods',[]);
   for(const [id,title] of [['101','Stomp'],['102','Comeback'],['103','Throw']]){
@@ -45,8 +49,10 @@ async function syntheticApi():Promise<Plugin>{
     data.set('/series/'+id,timeline);
     data.set('/points/'+id,points);
     const info={seriesId:id,date:'2026-01-0'+(104-Number(id)),opponent:'Red Demo',tournament:title};
+    for(const g of timeline.games)scout.push(scoutGame(info,g,points,{'Blue Demo':'blue','Red Demo':'red'}));
     for(const g of timeline.games)matches.push(describeGame(info,g,points,'Blue Demo'));
   }
+  data.set('/scout',scout);
   data.set('/patterns',{summary:{failedSeries:0},matches});
   return {name:'synthetic-only',configureServer(server){
     server.middlewares.use('/api',(req,res)=>{

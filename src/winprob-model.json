@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "features": [
+    "gold",
+    "goldLate",
+    "kills",
+    "towers",
+    "inhibitors",
+    "dragons",
+    "grubs",
+    "heralds",
+    "atakhans",
+    "barons",
+    "baronActive",
+    "elderActive"
+  ],
+  "weights": [
+    0.49892,
+    -0.26684,
+    0.0784,
+    0.0239,
+    -0.14336,
+    0.1919,
+    0.04582,
+    -0.00309,
+    0.31014,
+    0.10273,
+    0.39407,
+    0.72046
+  ],
+  "bias": 0.08409,
+  "trainedOn": {
+    "series": 745,
+    "games": 1440,
+    "samples": 46659
+  },
+  "holdout": {
+    "games": 298,
+    "samples": 9805,
+    "brier": 0.181,
+    "logLoss": 0.528,
+    "accuracy": 0.713,
+    "accuracyAt15": 0.701,
+    "calibration": [
+      {
+        "from": 0,
+        "to": 0.1,
+        "predicted": 0.046,
+        "actual": 0.033,
+        "n": 721
+      },
+      {
+        "from": 0.1,
+        "to": 0.2,
+        "predicted": 0.154,
+        "actual": 0.141,
+        "n": 482
+      },
+      {
+        "from": 0.2,
+        "to": 0.3,
+        "predicted": 0.253,
+        "actual": 0.225,
+        "n": 644
+      },
+      {
+        "from": 0.3,
+        "to": 0.4,
+        "predicted": 0.353,
+        "actual": 0.405,
+        "n": 891
+      },
+      {
+        "from": 0.4,
+        "to": 0.5,
+        "predicted": 0.455,
+        "actual": 0.44,
+        "n": 1217
+      },
+      {
+        "from": 0.5,
+        "to": 0.6,
+        "predicted": 0.539,
+        "actual": 0.573,
+        "n": 2218
+      },
+      {
+        "from": 0.6,
+        "to": 0.7,
+        "predicted": 0.646,
+        "actual": 0.651,
+        "n": 992
+      },
+      {
+        "from": 0.7,
+        "to": 0.8,
+        "predicted": 0.752,
+        "actual": 0.725,
+        "n": 766
+      },
+      {
+        "from": 0.8,
+        "to": 0.9,
+        "predicted": 0.849,
+        "actual": 0.817,
+        "n": 810
+      },
+      {
+        "from": 0.9,
+        "to": 1,
+        "predicted": 0.959,
+        "actual": 0.977,
+        "n": 1064
+      }
+    ]
+  }
+}

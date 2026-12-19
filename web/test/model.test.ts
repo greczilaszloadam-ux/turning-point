@@ -18,3 +18,8 @@ it('projects team positions in map orientation and skips invalid coordinates',()
   expect(projectMark({...player,x:NaN})).toBeNull();
   expect(projectMark({...player,y:15001})).toBeNull();
 });
+it('never seeks before the start of the recording (TD-99 #18)',()=>{
+  const m={gameNumber:1,gameClockSecond:10,type:'fight',goldBefore:0,goldAfter:0,score:1,reason:'x'};
+  expect(momentOffset(m,-30,[])).toBe(0);
+  expect(momentOffset(m,5,[])).toBe(15);
+});

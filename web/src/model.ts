@@ -10,7 +10,8 @@ export interface ChartPoint { x:number;y:number;second:number;difference:number 
 export function chartPoints(game:Game,width=720,height=300):ChartPoint[]{if(!game.gold.length)return[];const samples=goldCurve(game.gold);const maxTime=Math.max(game.durationSeconds,samples.at(-1)?.second??0,1);const maxAbs=Math.max(1000,...samples.map(s=>Math.abs(s.difference)));const pad=24;return samples.map(s=>({second:s.second,difference:s.difference,x:pad+(s.second/maxTime)*(width-pad*2),y:pad+((maxAbs-s.difference)/(maxAbs*2))*(height-pad*2)}))}
 export function matchingVod(vods:Vod[],seriesId:string,gameNumber:number):Vod|undefined{return vods.find(v=>v.seriesId===seriesId&&v.gameNumber===gameNumber)}
 export function momentOffset<T extends Pick<Moment,'gameClockSecond'>>(moment:T, anchor:number, pauses:Game['pauses']) {
-  return toVodSecond(moment.gameClockSecond, anchor, pauses);
+  // A negative target means the game started before the recording (TD-99 #18): never seek before 0.
+  return Math.max(0, toVodSecond(moment.gameClockSecond, anchor, pauses));
 }
 
 export function syncAnchor(video:number, clock:number, pauses: Game['pauses']) {

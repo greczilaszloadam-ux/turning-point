@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {GameTimeline} from '../src/types.js';
-import {situations, whatIf} from '../src/whatif.js';
+import {annotateWhatIf, packCorpus, situationAt, situations, unpackCorpus, whatIf} from '../src/whatif.js';
 
 function game(n: number, lead: number, winner: 'Alpha' | 'Beta'): GameTimeline {
   return {
@@ -44,5 +44,31 @@ describe('what if', () => {
     const r = whatIf(target, corpus, 10, 60);
     expect(r.matches.some(m => m.seriesId === 's1' && m.gameNumber === 1)).toBe(false);
     expect(r.matches.every(m => Math.abs(m.second - 600) <= 60)).toBe(true);
+  });
+
+  it('packs and unpacks the corpus without losing matches', () => {
+    const back = unpackCorpus(JSON.parse(JSON.stringify(packCorpus(corpus))));
+    expect(back).toHaveLength(corpus.length);
+    expect(back[0].teamName).toBe('Alpha');
+    expect(back[1].teamName).toBe('Beta');
+    const target = situations('me', game(1, 3000, 'Beta')).find(s => s.second === 1200 && s.team === 'a')!;
+    expect(whatIf(target, back, 4).won).toBe(whatIf(target, corpus, 4).won);
+  });
+
+  it('takes a situation from either side of a game', () => {
+    const g = game(1, 3000, 'Alpha');
+    expect(situationAt('x', g, 1200, 'a')!.x[0]).toBeCloseTo(2, 5);
+    expect(situationAt('x', g, 1200, 'b')!.x[0]).toBeCloseTo(-2, 5);
+    expect(situationAt('x', g, 1200, 'a')!.won).toBe(true);
+    expect(situationAt('x', g, 1200, 'nobody')).toBeUndefined();
+  });
+
+  it('adds a whatIf note one minute after each moment that has a team', () => {
+    const g = game(1, 3000, 'Beta');
+    const points = [{gameNumber: 1, gameClockSecond: 1140, team: 'a'}, {gameNumber: 1, gameClockSecond: 600}];
+    const [withTeam, without] = annotateWhatIf('me', points, [g], corpus, 4);
+    expect(withTeam.whatIf).toMatchObject({won: 3, total: 4, winRate: 0.75});
+    expect(withTeam.whatIf!.examples).toHaveLength(3);
+    expect(without.whatIf).toBeUndefined();
   });
 });

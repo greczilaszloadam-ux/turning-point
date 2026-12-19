@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 import {loadSeries} from './load.js';
 import {detectMoments,type Point} from './detect.js';
 import {annotateWin,type WinModel} from './winprob.js';
+import {annotateWhatIf,unpackCorpus,type Corpus,type Situation} from './whatif.js';
 import type {SeriesTimeline} from './types.js';
 
 export const root = resolve(process.env.STL_DATA_DIR ?? '../stl-hackathon-2026-grid-starter');
@@ -48,11 +49,20 @@ export async function generate(id:string, mode:'points'|'timeline'|'both', expec
     data.games.sort((a,b)=>a.gameNumber-b.gameNumber);
   }
   const model = JSON.parse(await readFile(new URL('../src/winprob-model.json', import.meta.url),'utf8')) as WinModel;
-  const points = mode==='timeline' ? [] : annotateWin(detectMoments(data),data.games,model);
+  const corpus = mode==='timeline' ? undefined : await whatIfCorpus();
+  const scored = mode==='timeline' ? [] : annotateWin(detectMoments(data),data.games,model);
+  const points = corpus ? annotateWhatIf(id,scored,data.games,corpus) : scored;
   await mkdir(output,{recursive:true});
   if (mode!=='points') await writeFile(resolve(output,id+'.json'),JSON.stringify(data,null,2));
   if (mode!=='timeline') await writeFile(resolve(output,id+'-points.json'),JSON.stringify(points,null,2));
   return {data,points};
+}
+
+// Built by scripts/build-whatif.ts; optional, so a fresh checkout still works without it.
+let corpusCache:Promise<Situation[]|undefined>|undefined;
+export function whatIfCorpus(){
+  return corpusCache ??= readFile(resolve(output,'whatif-corpus.json'),'utf8')
+    .then(text=>unpackCorpus(JSON.parse(text) as Corpus),()=>undefined);
 }
 
 export function gameStats(data:SeriesTimeline, points:Point[]) {

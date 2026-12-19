@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Build what-if corpus" type="NodeJSConfigurationType" node-parameters="--import tsx" path-to-js-file="scripts/build-whatif.ts" working-dir="$PROJECT_DIR$">
+    <method v="2" />
+  </configuration>
+</component>

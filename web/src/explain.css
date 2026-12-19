@@ -13,3 +13,5 @@
 .evidence-body>.chart-axis{font-size:12px;color:#b9d3e6;padding:0}
 .evidence-body>svg{display:block;width:100%;margin:7px 0}
 .similar-game{border-top:1px solid #33516b;padding-top:8px;margin-top:8px;overflow-wrap:anywhere}
+.game-context{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0 12px;font-size:14px;color:#bbd2e8}
+.game-context .draft strong{color:#edf7ff}

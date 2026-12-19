@@ -2,6 +2,8 @@ import {SimilarGames} from './SimilarGames.js';
 import React from 'react';
 import {MiniMap} from './MiniMap.js';
 import {explain} from './explain.js';
+import {present} from '../../src/presence.js';
+import type {GameTimeline} from '../../src/types.js';
 import type {Game,Moment} from './model.js';
 import './explain.css';
 
@@ -13,6 +15,7 @@ const signed=(n:number)=>(n>0?'+':'')+n.toLocaleString('en-US');
 const time=(s:number)=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 export function Explanation({point:p,game,teams,expanded}:{point:Moment;game:Game;teams:Record<string,string>;expanded?:boolean}){
   const d=explain(p,game);
+  const nearby=present(game as unknown as GameTimeline,p as Parameters<typeof present>[1]);
   const side=Object.keys(game.gold[0]?.teams??{})[0];
   const perspective=p.team??side;
   const chance=engine&&weights&&perspective?engine.winSwing(weights,game,p.gameClockSecond,perspective):undefined;
@@ -29,7 +32,9 @@ export function Explanation({point:p,game,teams,expanded}:{point:Moment;game:Gam
         <MiniMap point={p} teams={teams}/>
         <div><strong>{d.snapshot?'Players on the map':'Players involved'}</strong>
         <div>{d.players.join(', ')||'No named players recorded.'}</div>
-        {d.snapshot&&<small>Team snapshot · Individual credit unavailable</small>}</div>
+        {d.snapshot&&<small>Team snapshot · Individual credit unavailable</small>}
+        {nearby.length>0&&<div className="nearby"><strong>Players nearby</strong> <small title="Players within about 2,000 map units of the kill or objective">(within ~2,000 units)</small>
+          <div>{nearby.map(n=>n.name+' ('+n.team+')').join(', ')}</div></div>}</div>
       </div>
       <h3>Gold before / after</h3>
       <div>{teams[side]??'First team'} lead · {span}</div>

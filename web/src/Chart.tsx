@@ -31,7 +31,7 @@ export function Chart({inspect,game,moments,teams,selected,onPick}:Props){
   });
   const slots=arrange(anchors,width,height);
   return <div className="chart-wrap">
-    <div className="chart-legend"><span>+ {first} / − {second}</span><span>Median of 3 · ±{limit.toLocaleString()} gold</span></div>
+    <div className="chart-legend"><span>▲ {first} ahead · ▼ {second} ahead</span><span title="The curve is smoothed over 3 samples to hide data noise.">Scale ±{limit.toLocaleString()} gold</span></div>
     <div ref={box} className="plot" style={{height}}>
       <svg width={width} height={height} role="img" aria-label={'Gold difference. Positive for '+first+', negative for '+second}>
         <defs><linearGradient id="sides" x1="0" x2="0" y1="0" y2={height} gradientUnits="userSpaceOnUse">

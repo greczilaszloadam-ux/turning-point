@@ -5,7 +5,7 @@ test.describe('synthetic demo smoke test', () => {
     // Only the local dev server: no YouTube, fonts or other network calls.
     await page.route('**/*', route => ['localhost', '127.0.0.1'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort());
     // Skip the first-visit tour so it does not cover the page.
-    await page.addInitScript(() => localStorage.setItem('tp.tour.v1', 'seen'));
+    await page.addInitScript(() => localStorage.setItem('tp.tour.v2', 'seen'));
   });
 
   test('loads the demo, explains a moment and opens the film session', async ({page}) => {

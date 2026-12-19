@@ -10,8 +10,9 @@ it('ignores typing, composition, shortcuts handled elsewhere and browser modifie
   for(const flag of ['ctrlKey','metaKey','altKey','repeat','isComposing','shiftKey','defaultPrevented'])
     expect(commandFor({...e,[flag]:true},false)).toBeUndefined();
 });
-it('presents the three-step tour once and tolerates blocked storage',()=>{
-  expect(tourSteps).toHaveLength(3);
+it('presents the guided tour once and tolerates blocked storage',()=>{
+  expect(tourSteps.length).toBeGreaterThanOrEqual(8);
+  expect(tourSteps[0][0]).toBeNull();
   expect(shouldTour({getItem:()=>null})).toBe(true);
   expect(shouldTour({getItem:key=>key===tourKey?'seen':null})).toBe(false);
   expect(shouldTour({getItem:()=>{throw Error()}})).toBe(true);

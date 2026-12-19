@@ -3,7 +3,8 @@ import {loadSeries} from '../src/load.js';
 import {detectMoments} from '../src/detect.js';
 import {describeGame,type Match} from '../src/patterns.js';
 import { defineConfig, type Plugin } from 'vite';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import {userVod,upsertVod} from './src/vodStore.js';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,6 +17,21 @@ const teamsFromCsv = (csv: string) => csv.split(/\r?\n/).slice(1).filter(Boolean
 }).filter(team => team.title === 'lol');
 const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer(server) {
   server.middlewares.use('/api', async (req, res, next) => {
+    if (req.method === 'POST' && req.url === '/vods') {
+      // Local only: the dev server binds 127.0.0.1. Saves a video the user linked in the app.
+      let body='';
+      for await (const chunk of req) { body += chunk; if (body.length > 10_000) { res.statusCode = 413; res.end(); return; } }
+      try {
+        const row = userVod(JSON.parse(body));
+        if (!/^\d+$/.test(row.seriesId) || !Number.isInteger(row.gameNumber) || row.gameNumber < 1 || row.gameNumber > 9) throw Error('bad game');
+        if (row.gameStartVideoSecond !== null && !(Number.isFinite(row.gameStartVideoSecond) && row.gameStartVideoSecond >= 0)) throw Error('bad start');
+        const file = resolve(project, 'data/vods.json');
+        const list = JSON.parse(await readFile(file, 'utf8').catch(() => '[]'));
+        await writeFile(file, JSON.stringify(upsertVod(list, row), null, 2) + '\n');
+        res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(row));
+      } catch { res.statusCode = 400; res.end('Invalid video'); }
+      return;
+    }
     if (req.method !== 'GET') return next();
     const url = new URL(req.url ?? '/', 'http://localhost');
     try {

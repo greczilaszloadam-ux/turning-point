@@ -17,6 +17,8 @@ import {perspective} from './compare.js';
 import {sketchKey} from './sketch.js';
 import './sketch.css';
 import {anchorKey,type Anchors} from './playlist.js';
+import {AddVideo} from './AddVideo.js';
+import {userVod,upsertVod,mergeVods,loadLocal,saveLocal} from './vodStore.js';
 import {Explanation} from './Explanation.js';
 import {MiniMap} from './MiniMap.js';
 import {Patterns} from './Patterns.js';
@@ -51,13 +53,35 @@ useEffect(()=>{
   }).catch(()=>setBatchError('Run npm run batch:c9 and refresh to load all Cloud9 Kia games.'));
 },[]);
 const series=[...new Map([...matches,...vods].map(v=>[v.seriesId,v])).values()].sort((a,b)=>b.date.localeCompare(a.date));
-useEffect(()=>{Promise.all([fetch('/api/vods').then(r=>r.json()),fetch('/api/teams').then(r=>r.json())]).then(([v,t])=>{setVods(v);setTeams(Object.fromEntries(t.map((x:{id:string;name:string})=>[x.id,x.name])));setSeriesId(demo?'101':'3000378')}).catch(e=>setError('No match data loaded yet. Run npm run batch:c9 to process GRID files, or npm run demo for the synthetic dataset.'))},[]);
+useEffect(()=>{Promise.all([fetch('/api/vods').then(r=>r.json()),fetch('/api/teams').then(r=>r.json())]).then(([v,t])=>{let mine:Vod[]=[];try{mine=loadLocal(localStorage)}catch{}setVods(mergeVods(v,mine));setTeams(Object.fromEntries(t.map((x:{id:string;name:string})=>[x.id,x.name])));setSeriesId(demo?'101':'3000378')}).catch(e=>setError('No match data loaded yet. Run npm run batch:c9 to process GRID files, or npm run demo for the synthetic dataset.'))},[]);
 useEffect(()=>{if(!seriesId)return;let stale=false;setError('');setTimeline(null);Promise.all([fetch(`/api/series/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local timeline output');return r.json()}),fetch(`/api/points/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local turning-point output');return r.json()})]).then(([tl,p])=>{if(stale)return;setTimeline(tl);setPoints(p);setGameNo(tl.games[0]?.gameNumber??1)}).catch(e=>!stale&&setError(`${e.message}. In the project folder run: npm run tp -- timeline ${seriesId} and npm run tp -- points ${seriesId}.`));return()=>{stale=true}},[seriesId]);
 const game=timeline?.games.find(g=>g.gameNumber===gameNo);const vod=matchingVod(vods,seriesId,gameNo);const videoId=useMemo(()=>{if(!vod)return'';try{const u=new URL(vod.youtubeUrl);return u.hostname==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')??''}catch{return''}},[vod]);
 const [film,setFilm]=useState(false);
 const [replay,setReplay]=useState(false);
 const [comparing,setComparing]=useState(false);
 const manualAnchors=useRef<Anchors>({});
+const [editingVideo,setEditingVideo]=useState(false);
+useEffect(()=>setEditingVideo(false),[seriesId,gameNo]);
+/** Saves a video row: to data/vods.json through the local server, else in this browser. */
+const storeVideo=async(youtubeUrl:string,start:number|null)=>{
+  const info=series.find(s=>s.seriesId===seriesId);
+  const row=userVod({seriesId,gameNumber:gameNo,youtubeUrl,gameStartVideoSecond:start,date:info?.date,opponent:info?.opponent,tournament:info?.tournament});
+  let where='in this browser';
+  if(!demo){
+    const r=await fetch('/api/vods',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(row)}).catch(()=>null);
+    if(r?.ok)where='to data/vods.json';
+  }
+  if(where!=='to data/vods.json'){try{saveLocal(localStorage,row)}catch{throw Error('Could not save the video here.')}}
+  setVods(list=>upsertVod(list,row));
+  return where;
+};
+const saveVideo=async(youtubeUrl:string,start:number|null)=>{
+  delete manualAnchors.current[anchorKey(seriesId,gameNo)];
+  const where=await storeVideo(youtubeUrl,start);
+  setEditingVideo(false);
+  setMessage(start==null?`Video saved ${where}. Now pause where the game clock shows and press Sync.`:`Video saved ${where}.`);
+  return '';
+};
 const openFilm=()=>{if(videoReady)player.current?.pauseVideo?.();setFilm(true)};
 const openReplay=()=>{if(videoReady)player.current?.pauseVideo?.();setReplay(true)};
 const [large,setLarge]=useState(()=>{try{return localStorage.getItem('tp.large')==='true'}catch{return false}});
@@ -168,6 +192,7 @@ const sync=()=>{
   setAnchor(next);
   pending.current=null;
   setMessage('Sync updated for this game.');
+  if(vod)storeVideo(vod.youtubeUrl,Math.round(next)).then(where=>setMessage(`Sync saved ${where}.`)).catch(()=>{});
 };
 const editor=useRef<ReviewHandle>(null);
 const [focusAction,requestAction]=useState<'T'|'N'|'E'|null>(null);
@@ -223,7 +248,7 @@ const teamNames=Object.values(sides);
 const blue=teamNames.find(n=>['Cloud9 Kia','Blue Demo'].includes(n))??teamNames[0];
 const link=vod?.youtubeUrl+(jump===null?'':'&t='+Math.round(jump)+'s');
 return <div className={large?"app-shell larger":"app-shell"}><header className="topbar"><div className="brand-mark">TP</div><div><div className="eyebrow">{demo?'SYNTHETIC · Blue Demo vs Red Demo':'LEAGUE OF LEGENDS'}</div><h1>Turning Point</h1></div><nav className="app-nav"><button aria-pressed={!patternsView} onClick={()=>showPatterns(false)}>Game review</button>
-<button aria-pressed={patternsView} onClick={()=>{setReview(false);setDetailTab(false);showPatterns(true)}}>Patterns</button></nav><div className="top-meta"><span className="live-dot"/> {demo?'Synthetic demo data – not real matches':'LOCAL DATA VIEW'}</div><button className="size-button" aria-pressed={large} onClick={()=>{
+<button data-tour="patterns" aria-pressed={patternsView} onClick={()=>{setReview(false);setDetailTab(false);showPatterns(true)}}>Patterns</button></nav><div className="top-meta"><span className="live-dot"/> {demo?'Synthetic demo data – not real matches':'LOCAL DATA VIEW'}</div><button className="size-button" aria-pressed={large} onClick={()=>{
   setLarge(!large);try{localStorage.setItem('tp.large',String(!large))}catch{/* Session only */}
 }}><ALargeSmall aria-hidden size={21}/> Larger text</button>
 <button className="help-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={()=>setGuide('help')}>?</button>
@@ -242,7 +267,7 @@ return <div className={large?"app-shell larger":"app-shell"}><header className="
   setDetailTab(!review);
   if(!review){setImpact(false);picked(selected??gamePoints[0])}
   setReview(!review);
-}}>{review?'Exit review':'Review mode'}</button></section>{error&&<div className="error">{error}</div>}{timeline&&<><nav className="game-tabs" aria-label="Games">{timeline.games.map(g=><button key={g.gameNumber} className={gameNo===g.gameNumber?'active':''} onClick={()=>{setInspect(null);setGameNo(g.gameNumber)}}>Game {g.gameNumber}<span>{clock(g.durationSeconds)}</span></button>)}</nav><GameContext scout={scouting}/><div className={review?"dashboard reviewing":"dashboard"}><section className="main-column"><div className="card chart-card"><div className="section-heading"><div><div className="eyebrow">GAME {gameNo} · GOLD ECONOMY</div><h2>Gold difference</h2></div><span className="pill">{game?.gold.length??0} samples</span></div>{inspection&&<div className="inspect-time">{inspection.type} · {clock(inspection.at)}</div>}{game&&<Chart inspect={inspection?.at} selected={selected} game={game} moments={gamePoints} teams={teams} onPick={picked}/>}</div>{!vod?<div className="card no-video">No YouTube VOD is linked for this game. You can still review the timeline, moments, and event evidence. {selected?.reason??'Select a moment to inspect the timeline.'}</div>:<div className="card video-card"><div className="section-heading"><div><div className="eyebrow">OFFICIAL BROADCAST</div><h2>{vod?.opponent??'Video'} · Game {gameNo}</h2></div><a key={link} href={link} target="_blank" rel="noreferrer">Open YouTube ↗</a></div><div className="video-layout"><div className="player-frame"><div ref={playerBox} className="player"/><Sketch storageKey={sketchKey(seriesId,gameNo,selected?.gameClockSecond??0)} onStart={()=>{if(videoReady)player.current?.pauseVideo?.()}}/></div><div className="sync-box" key={seriesId+gameNo}><div className="sync-state"><span className={anchor===null?'state-dot pending':'state-dot'}/>{anchor===null?'Sync required':`Anchor ${clock(anchor)} in VOD`}</div><p>Pause where the in-game clock is visible, enter that clock, then sync. At game start enter 0. If YouTube control is unavailable, also enter the current VOD second.</p><label htmlFor="visible-clock">Visible game clock (seconds)</label><div className="sync-control"><input id="visible-clock" type="number" min="0" defaultValue="0"/></div><label htmlFor="vod-second">Current VOD second (manual fallback)</label><div className="sync-control"><input id="vod-second" type="number" min="0" placeholder="Use player time"/><button onClick={sync}>Sync</button></div><p role="status">{message || (selected && jump!==null ? clock(selected.gameClockSecond)+' → VOD '+clock(jump) : '')}</p><small>{vod?.offsetConfidence??'no'} confidence start offset · {vod?.gameStartVideoSecond===null?"Start offset isn't measured yet. Scrub to the game clock manually.":`VOD second ${vod?.gameStartVideoSecond}`}{videoReady?" · player API ready":" · manual controls available"}</small></div></div></div>}</section><div className={detailTab?'side show-detail':'side'}>
+}}>{review?'Exit review':'Review mode'}</button></section>{error&&<div className="error">{error}</div>}{timeline&&<><nav className="game-tabs" aria-label="Games">{timeline.games.map(g=><button key={g.gameNumber} className={gameNo===g.gameNumber?'active':''} onClick={()=>{setInspect(null);setGameNo(g.gameNumber)}}>Game {g.gameNumber}<span>{clock(g.durationSeconds)}</span></button>)}</nav><GameContext scout={scouting}/><div className={review?"dashboard reviewing":"dashboard"}><section className="main-column"><div className="card chart-card"><div className="section-heading"><div><div className="eyebrow">GAME {gameNo} · GOLD ECONOMY</div><h2>Gold difference</h2></div><span className="pill" title="Game length">{clock(game?.durationSeconds??0)} game</span></div>{inspection&&<div className="inspect-time">{inspection.type} · {clock(inspection.at)}</div>}{game&&<Chart inspect={inspection?.at} selected={selected} game={game} moments={gamePoints} teams={teams} onPick={picked}/>}</div>{!vod||editingVideo?<div className="card no-video">{!vod&&<>No YouTube VOD is linked for this game yet. Add the broadcast below, or review the timeline, moments and event evidence without it.</>}<AddVideo key={seriesId+':'+gameNo} gameNumber={gameNo} current={editingVideo?vod?.youtubeUrl:undefined} save={saveVideo} onCancel={editingVideo?()=>setEditingVideo(false):undefined}/></div>:<div className="card video-card"><div className="section-heading"><div><div className="eyebrow">OFFICIAL BROADCAST</div><h2>{vod?.opponent??'Video'} · Game {gameNo}</h2></div><div><button className="change-video" onClick={()=>setEditingVideo(true)}>Change video</button> <a key={link} href={link} target="_blank" rel="noreferrer">Open YouTube ↗</a></div></div><div className="video-layout"><div className="player-frame"><div ref={playerBox} className="player"/><Sketch storageKey={sketchKey(seriesId,gameNo,selected?.gameClockSecond??0)} onStart={()=>{if(videoReady)player.current?.pauseVideo?.()}}/></div><div className="sync-box" key={seriesId+gameNo}><div className="sync-state"><span className={anchor===null?'state-dot pending':'state-dot'}/>{anchor===null?'Sync required':`Anchor ${clock(anchor)} in VOD`}</div><p>Pause where the in-game clock is visible, enter that clock, then sync. At game start enter 0. If YouTube control is unavailable, also enter the current VOD second.</p><label htmlFor="visible-clock">Visible game clock (seconds)</label><div className="sync-control"><input id="visible-clock" type="number" min="0" defaultValue="0"/></div><label htmlFor="vod-second">Current VOD second (manual fallback)</label><div className="sync-control"><input id="vod-second" type="number" min="0" placeholder="Use player time"/><button onClick={sync}>Sync</button></div><p role="status">{message || (selected && jump!==null ? clock(selected.gameClockSecond)+' → VOD '+clock(jump) : '')}</p><small>{vod?.offsetConfidence??'no'} confidence start offset · {vod?.gameStartVideoSecond===null?"Start offset isn't measured yet. Scrub to the game clock manually.":`VOD second ${vod?.gameStartVideoSecond}`}{videoReady?" · player API ready":" · manual controls available"}</small></div></div></div>}</section><div className={detailTab?'side show-detail':'side'}>
 {tablet&&<div className="detail-tabs" role="group" aria-label="Review panels">
   <button aria-pressed={!detailTab} onClick={()=>setDetailTab(false)}>Moments</button>
   <button ref={panelTab} aria-pressed={detailTab} disabled={!gamePoints.length} onClick={()=>setDetailTab(true)}>Why &amp; review</button>
@@ -263,7 +288,7 @@ return <div className={large?"app-shell larger":"app-shell"}><header className="
     const panel=document.querySelector<HTMLDetailsElement>('.focus-evidence details');
     if(panel){panel.open=true;panel.querySelector('summary')?.focus()}
   }
-}}>Why this moment? · {m.score.toLocaleString()} pts</button>}</article>)}{gamePoints.length===0&&<div className="empty">No turning points matched the current rules for this game.</div>}</div><div className="moments-foot">{vod?'Select a moment to seek in the broadcast.':'Local timeline · No mapped broadcast'}</div></aside></div></div></>}</>}</main><footer><span>Turning Point · local demo</span><span>{demo?'SYNTHETIC · Fictional matches':'GRID-derived files remain local and are not redistributed.'}</span></footer></div>}
+}}>Why this moment? · impact {m.score.toLocaleString()}</button>}</article>)}{gamePoints.length===0&&<div className="empty">No turning points matched the current rules for this game.</div>}</div><div className="moments-foot">{vod?'Select a moment to seek in the broadcast.':'Local timeline · No mapped broadcast'}</div></aside></div></div></>}</>}</main><footer><span>Turning Point · local demo</span><span>{demo?'SYNTHETIC · Fictional matches':'GRID-derived files remain local and are not redistributed.'}</span></footer></div>}
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
 
 

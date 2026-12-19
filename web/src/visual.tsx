@@ -24,7 +24,7 @@ export function TeamKey({blue,red}:{blue:string;red:string}){
   return <div className="map-key">
     <span><Shield aria-hidden size={19} fill={teamColors[0]}/>{blue} ●</span>
     <span><Flame aria-hidden size={19} fill={teamColors[1]}/>{red} ◆</span>
-    <small>Gold and team-only events use snapshots</small>
+    <small title="Gold swings and team-only events have no single location, so the mini-map shows the nearest position snapshot.">Mini-maps show where the players were</small>
   </div>;
 }
 

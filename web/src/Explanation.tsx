@@ -21,7 +21,7 @@ export function Explanation({point:p,game,teams,expanded}:{point:Moment;game:Gam
   const chance=engine&&weights&&perspective?engine.winSwing(weights,game,p.gameClockSecond,perspective):undefined;
   const span=d.gold.length>1?signed(d.gold[0].difference)+' → '+signed(d.gold.at(-1)!.difference):'No gold samples';
   return <details className="explanation" open={expanded}>
-    <summary>Why this moment?<span>{d.score} pts</span></summary>
+    <summary>Why this moment?<span title="Impact score: higher means a bigger swing in the game. It decides the order in By impact.">impact {d.score}</span></summary>
     <div className="evidence-body">
       <dl>
         <dt>Rule fired</dt><dd>{d.rule} · {p.reason}</dd>

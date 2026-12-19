@@ -51,7 +51,7 @@ export function weeklySummary(all: Match[], {team, to, days = 7}: WeeklyOptions)
   const losses = games.filter(g => !g.won && g.decisive);
   if (losses.length) {
     lines.push('## Watch first in film session', '');
-    for (const g of losses) lines.push(`- vs ${g.opponent}, game ${g.gameNumber}, ${clock(g.decisive!.at)}: ${decisiveLine(g, team)}`);
+    for (const g of losses) lines.push(`- vs ${g.opponent}, game ${g.gameNumber}: ${decisiveLine(g, team)}`);
     lines.push('');
   }
 

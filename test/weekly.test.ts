@@ -30,7 +30,7 @@ describe('weekly summary', () => {
     expect(md).toContain('**Record:** 2–1 in 3 games.');
     expect(md).toContain('**Ahead at 14:00:** 1 game, won 1. **Behind at 14:00:** 2, won 1.');
     expect(md).toContain('2026-12-08 vs Example Esports** (Demo Cup), games 1–1');
-    expect(md).toContain('- vs Example Esports, game 2, 15:05: decided at 15:05: Example Esports objective');
+    expect(md).toContain('- vs Example Esports, game 2: decided at 15:05: Example Esports objective');
     expect(md).not.toContain('s0');
     expect(md).toContain('Too few games this week');
   });

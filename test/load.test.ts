@@ -29,3 +29,22 @@ it2('keeps the first team order when the feed reorders teams', async () => {
   const s=await load2(file);
   expect2(s.games[0].gold.map(g=>g.difference)).toEqual([100,1100]);
 });
+
+it2('ignores a bogus forward jump of the game clock', async () => {
+  const dir=mkdtempSync(join(tmpdir(),'tp-'));
+  const game=(sec:number,nw:number)=>({games:[{id:'g1',clock:{currentSeconds:sec},teams:[{id:'x',name:'X',netWorth:nw},{id:'y',name:'Y',netWorth:400}]}]});
+  const ev=(id:string,type:string,sec:number,nw:number,extra:any={})=>({occurredAt:'t',events:[{id,type,seriesState:game(sec,nw),...extra}]});
+  const lines=[
+    ev('1','series-started-game',0,500,{actor:{type:'series',id:'s',stateDelta:{games:[{id:'g1'}]}}}),
+    ev('2','tick',600,700),
+    ev('3','tick',1200,800),
+    ev('4','tick',1500,900),
+    ev('5','tick',752154,1000),
+    ev('6','tick',1520,1100),
+  ];
+  const file=join(dir,'events_2_grid.jsonl');
+  writeFileSync(file,lines.map(l=>JSON.stringify(l)).join('\n'));
+  const s=await load2(file);
+  expect2(s.games[0].durationSeconds).toBe(1520);
+  expect2(Math.max(...s.games[0].gold.map(g=>g.second))).toBeLessThanOrEqual(1520);
+});

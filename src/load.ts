@@ -4,6 +4,8 @@ import {createInterface} from 'node:readline';
 import {basename} from 'node:path';
 import type {Envelope,SeriesTimeline,GameTimeline,Mark,Entity} from './types.js';
 
+export const MAX_CLOCK_JUMP=600;
+
 function mark(position:any,name:unknown,team:unknown):Mark[]{
   if(!team||!name||!Number.isFinite(position?.x)||!Number.isFinite(position?.y))return [];
   return [{x:position.x,y:position.y,name:String(name),team:String(team)}];
@@ -36,7 +38,11 @@ export async function loadSeries(path:string):Promise<SeriesTimeline>{
       const states:any[]=ev.seriesState?.games??[];
       const sg=states.find(x=>x?.id===currentGameId)??states.at(-1);
       const id=sg?.id??currentGameId;
-      if(sg?.id && typeof sg.clock?.currentSeconds==='number')clockByGame.set(id,sg.clock.currentSeconds);
+      if(sg?.id && typeof sg.clock?.currentSeconds==='number'){
+        // Some feeds send one bogus clock value (e.g. 752154 s) at the end of a game: ignore forward jumps over 10 minutes.
+        const prev=clockByGame.get(id),now=sg.clock.currentSeconds;
+        if(prev===undefined||now-prev<=MAX_CLOCK_JUMP)clockByGame.set(id,now);
+      }
       const game=games.get(id);
       if(!game)continue;
       const second=clockByGame.get(id)??game.durationSeconds;

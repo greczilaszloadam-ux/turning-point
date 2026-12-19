@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Train win probability" type="NodeJSConfigurationType" node-parameters="--import tsx" path-to-js-file="scripts/train-winprob.ts" working-dir="$PROJECT_DIR$">
+    <method v="2" />
+  </configuration>
+</component>

@@ -17,3 +17,4 @@
 .replay li.fresh{color:#ffd36b}
 @media (prefers-reduced-motion:reduce){.replay *{transition:none!important}}
 .replay .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.film-launch.replay-launch{margin-left:0}

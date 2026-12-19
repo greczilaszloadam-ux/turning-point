@@ -9,6 +9,7 @@ import {Guide} from './Guide.js';
 import {commandFor,editingField,shouldTour,tourKey} from './shortcuts.js';
 import type {ReviewHandle} from './ReviewPanel.js';
 import {Film} from './Film.js';
+import {Replay} from './Replay.js';
 import {anchorKey,type Anchors} from './playlist.js';
 import {Explanation} from './Explanation.js';
 import {MiniMap} from './MiniMap.js';
@@ -47,8 +48,10 @@ useEffect(()=>{Promise.all([fetch('/api/vods').then(r=>r.json()),fetch('/api/tea
 useEffect(()=>{if(!seriesId)return;let stale=false;setError('');setTimeline(null);Promise.all([fetch(`/api/series/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local timeline output');return r.json()}),fetch(`/api/points/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local turning-point output');return r.json()})]).then(([tl,p])=>{if(stale)return;setTimeline(tl);setPoints(p);setGameNo(tl.games[0]?.gameNumber??1)}).catch(e=>!stale&&setError(`${e.message}. In the project folder run: npm run tp -- timeline ${seriesId} and npm run tp -- points ${seriesId}.`));return()=>{stale=true}},[seriesId]);
 const game=timeline?.games.find(g=>g.gameNumber===gameNo);const vod=matchingVod(vods,seriesId,gameNo);const videoId=useMemo(()=>{if(!vod)return'';try{const u=new URL(vod.youtubeUrl);return u.hostname==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')??''}catch{return''}},[vod]);
 const [film,setFilm]=useState(false);
+const [replay,setReplay]=useState(false);
 const manualAnchors=useRef<Anchors>({});
 const openFilm=()=>{if(videoReady)player.current?.pauseVideo?.();setFilm(true)};
+const openReplay=()=>{if(videoReady)player.current?.pauseVideo?.();setReplay(true)};
 const [large,setLarge]=useState(()=>{try{return localStorage.getItem('tp.large')==='true'}catch{return false}});
 const [detailTab,setDetailTab]=useState(false);
 const panelTab=useRef<HTMLButtonElement>(null);
@@ -221,7 +224,8 @@ return <div className={large?"app-shell larger":"app-shell"}><header className="
 :!catalog.length?<p role="status">{missing?'Run npm run scout and refresh to load all teams.':'Loading teams…'}</p>
 :tool==='Search'?<Search games={catalog} vods={vods} anchors={manualAnchors.current} pick={openMoment}/>
 :<Scout games={catalog} vods={vods} pick={openMoment}/>}</div>
-{!patternsView&&<><section className="toolbar"><div><label htmlFor="series">Series</label><select id="series" value={seriesId} onChange={e=>{setInspect(null);setTarget(null);setSeriesId(e.target.value)}}>{scouting&&!series.some(s=>s.seriesId===seriesId)&&<option value={seriesId}>{scouting.teams.join(" vs ")} · {scouting.date.slice(0,10)}</option>}{series.map(s=><option key={s.seriesId} value={s.seriesId}>{demo?s.tournament+' · Blue Demo vs Red Demo':s.date.slice(0,10)+' · C9 vs '+s.opponent+' · '+s.tournament}</option>)}</select></div><div className="series-note">{demo?'Fictional series':timeline?`${timeline.games.length} games · ${series.find(s=>s.seriesId===seriesId)?.date.slice(0,10)??''}`:'Loading series…'}</div><button className="film-launch" disabled={!game} onClick={openFilm}>Play film session</button>
+{!patternsView&&<><section className="toolbar"><div><label htmlFor="series">Series</label><select id="series" value={seriesId} onChange={e=>{setInspect(null);setTarget(null);setSeriesId(e.target.value)}}>{scouting&&!series.some(s=>s.seriesId===seriesId)&&<option value={seriesId}>{scouting.teams.join(" vs ")} · {scouting.date.slice(0,10)}</option>}{series.map(s=><option key={s.seriesId} value={s.seriesId}>{demo?s.tournament+' · Blue Demo vs Red Demo':s.date.slice(0,10)+' · C9 vs '+s.opponent+' · '+s.tournament}</option>)}</select></div><div className="series-note">{demo?'Fictional series':timeline?`${timeline.games.length} games · ${series.find(s=>s.seriesId===seriesId)?.date.slice(0,10)??''}`:'Loading series…'}</div><button className="film-launch" disabled={!game} onClick={openFilm}>Play film session</button><button className="film-launch replay-launch" disabled={!game} onClick={openReplay}>Replay live</button>
+{replay&&game&&<Replay game={game} points={gamePoints} teams={sides} exit={()=>setReplay(false)} onSeek={second=>{const m=gamePoints.find(p=>p.gameClockSecond===second);setReplay(false);if(m)picked(m)}}/>}
 {film&&timeline&&<Film timeline={timeline} points={points} vods={vods} anchors={manualAnchors.current} label={Object.values(sides).join(' vs ')} exit={()=>setFilm(false)}/>}
 <button className="review-switch" aria-pressed={review} disabled={!game||!gamePoints.length} onClick={()=>{
   setDetailTab(!review);

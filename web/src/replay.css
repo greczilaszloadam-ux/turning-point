@@ -18,3 +18,8 @@
 @media (prefers-reduced-motion:reduce){.replay *{transition:none!important}}
 .replay .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .film-launch.replay-launch{margin-left:0}
+.compare-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+.compare-table th,.compare-table td{border-top:1px solid #23415c;padding:8px;text-align:left;vertical-align:top}
+.compare-table caption{text-align:left;color:#bbd2e8;padding-bottom:6px}
+.compare-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.compare-cols{grid-template-columns:1fr}}

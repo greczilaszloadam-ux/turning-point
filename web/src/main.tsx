@@ -12,6 +12,8 @@ import {Film} from './Film.js';
 import {Replay} from './Replay.js';
 import {GameContext} from './GameContext.js';
 import {Sketch} from './Sketch.js';
+import {Compare} from './Compare.js';
+import {perspective} from './compare.js';
 import {sketchKey} from './sketch.js';
 import './sketch.css';
 import {anchorKey,type Anchors} from './playlist.js';
@@ -54,6 +56,7 @@ useEffect(()=>{if(!seriesId)return;let stale=false;setError('');setTimeline(null
 const game=timeline?.games.find(g=>g.gameNumber===gameNo);const vod=matchingVod(vods,seriesId,gameNo);const videoId=useMemo(()=>{if(!vod)return'';try{const u=new URL(vod.youtubeUrl);return u.hostname==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')??''}catch{return''}},[vod]);
 const [film,setFilm]=useState(false);
 const [replay,setReplay]=useState(false);
+const [comparing,setComparing]=useState(false);
 const manualAnchors=useRef<Anchors>({});
 const openFilm=()=>{if(videoReady)player.current?.pauseVideo?.();setFilm(true)};
 const openReplay=()=>{if(videoReady)player.current?.pauseVideo?.();setReplay(true)};
@@ -229,7 +232,8 @@ return <div className={large?"app-shell larger":"app-shell"}><header className="
 :!catalog.length?<p role="status">{missing?'Run npm run scout and refresh to load all teams.':'Loading teams…'}</p>
 :tool==='Search'?<Search games={catalog} vods={vods} anchors={manualAnchors.current} pick={openMoment}/>
 :<Scout games={catalog} vods={vods} pick={openMoment}/>}</div>
-{!patternsView&&<><section className="toolbar"><div><label htmlFor="series">Series</label><select id="series" value={seriesId} onChange={e=>{setInspect(null);setTarget(null);setSeriesId(e.target.value)}}>{scouting&&!series.some(s=>s.seriesId===seriesId)&&<option value={seriesId}>{scouting.teams.join(" vs ")} · {scouting.date.slice(0,10)}</option>}{series.map(s=><option key={s.seriesId} value={s.seriesId}>{demo?s.tournament+' · Blue Demo vs Red Demo':s.date.slice(0,10)+' · C9 vs '+s.opponent+' · '+s.tournament}</option>)}</select></div><div className="series-note">{demo?'Fictional series':timeline?`${timeline.games.length} games · ${series.find(s=>s.seriesId===seriesId)?.date.slice(0,10)??''}`:'Loading series…'}</div><button className="film-launch" disabled={!game} onClick={openFilm}>Play film session</button><button className="film-launch replay-launch" disabled={!game} onClick={openReplay}>Replay live</button>
+{!patternsView&&<><section className="toolbar"><div><label htmlFor="series">Series</label><select id="series" value={seriesId} onChange={e=>{setInspect(null);setTarget(null);setSeriesId(e.target.value)}}>{scouting&&!series.some(s=>s.seriesId===seriesId)&&<option value={seriesId}>{scouting.teams.join(" vs ")} · {scouting.date.slice(0,10)}</option>}{series.map(s=><option key={s.seriesId} value={s.seriesId}>{demo?s.tournament+' · Blue Demo vs Red Demo':s.date.slice(0,10)+' · C9 vs '+s.opponent+' · '+s.tournament}</option>)}</select></div><div className="series-note">{demo?'Fictional series':timeline?`${timeline.games.length} games · ${series.find(s=>s.seriesId===seriesId)?.date.slice(0,10)??''}`:'Loading series…'}</div><button className="film-launch" disabled={!game} onClick={openFilm}>Play film session</button><button className="film-launch replay-launch" disabled={!game} onClick={openReplay}>Replay live</button><button className="film-launch replay-launch" disabled={!game} onClick={()=>{if(videoReady)player.current?.pauseVideo?.();setComparing(true)}}>Compare</button>
+{comparing&&game&&<Compare defaultTeam={demo?'Blue Demo':'Cloud9 Kia'} exit={()=>setComparing(false)} current={{label:'This game (G'+gameNo+')',game,team:perspective(game,demo?'Blue Demo':'Cloud9 Kia')??'',points:gamePoints}} options={(catalog.length?catalog.map(g=>({seriesId:g.seriesId,gameNumber:g.gameNumber,label:g.date.slice(0,10)+' · '+g.teams.join(' vs ')+' · G'+g.gameNumber+(g.tournament?' · '+g.tournament:'')})):(timeline?.games??[]).map(g=>({seriesId,gameNumber:g.gameNumber,label:'This series · G'+g.gameNumber}))).filter(o=>!(o.seriesId===seriesId&&o.gameNumber===gameNo))}/>}
 {replay&&game&&<Replay game={game} points={gamePoints} teams={sides} exit={()=>setReplay(false)} onSeek={second=>{const m=gamePoints.find(p=>p.gameClockSecond===second);setReplay(false);if(m)picked(m)}}/>}
 {film&&timeline&&<Film timeline={timeline} points={points} vods={vods} anchors={manualAnchors.current} label={Object.values(sides).join(' vs ')} exit={()=>setFilm(false)}/>}
 <button className="review-switch" aria-pressed={review} disabled={!game||!gamePoints.length} onClick={()=>{

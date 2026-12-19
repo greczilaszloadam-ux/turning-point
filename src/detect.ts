@@ -17,7 +17,8 @@ export function objectiveScore(kind:string){
   if(k.includes('grub'))return OBJECTIVE_SCORES.grub;
   return OBJECTIVE_SCORES.dragon;
 }
-export type Point={gameNumber:number;gameClockSecond:number;type:string;team?:string;goldBefore:number;goldAfter:number;score:number;reason:string;players?:Mark[];mapSource?:string;baron?:boolean};
+export type ScoreDetail={base:number;extra:number;description:string};
+export type Point={detail?:ScoreDetail;gameNumber:number;gameClockSecond:number;type:string;team?:string;goldBefore:number;goldAfter:number;score:number;reason:string;players?:Mark[];mapSource?:string;baron?:boolean};
 const time=(t:number)=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
 const goldText=(n:number)=>(n>0?'+':'')+(Math.abs(n)<100 ? String(n) : (n/1000).toFixed(1)+'k')+' gold';
 export function detectMoments(timeline:SeriesTimeline):Point[]{return timeline.games.flatMap(detectGame)}
@@ -92,6 +93,8 @@ function detectGame(g:GameTimeline):Point[]{
           const n=(Number(/secured (\d+) Void Grubs/.exec(camp.reason)?.[1])||1)+1;
           camp.reason=name(team)+' secured '+n+' Void Grubs without an objective trade in 45 seconds.';
           camp.score+=OBJECTIVE_SCORES.grubExtra;
+          camp.detail={base:OBJECTIVE_SCORES.grub,extra:camp.score-OBJECTIVE_SCORES.grub,description:'First grub + '+(n-1)+' additional'};
+          camp.players=[...camp.players??[],...o.players??[]];
           continue;
         }
       }
@@ -158,6 +161,7 @@ export function mergePushes(points:Point[],name:(id?:string)=>string){
     const lead=[setup.some(p=>p.baron)?'taking Baron':'',setup.some(p=>p.type==='teamfight')?'winning a teamfight':''].filter(Boolean).join(' and ');
     result.push({...first,type:'base-push',goldBefore:chain[0].goldBefore,goldAfter:group.at(-1)!.goldAfter,
       score:Math.max(...chain.map(p=>p.score))+250*(chain.length-1),
+      detail:{base:Math.max(...chain.map(p=>p.score)),extra:250*(chain.length-1),description:'Strongest event + '+(chain.length-1)+' linked'},
       reason:name(first.team)+' destroyed '+(group.length===1?'an inhibitor':group.length+' inhibitors')+
         (lead?' after '+lead:' in one base push')+'.',
       players:chain.flatMap(p=>p.players??[])});

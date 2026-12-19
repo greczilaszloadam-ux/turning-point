@@ -1,5 +1,13 @@
 # Turning Point
 
+## For judges
+
+Use Node 22.15+ and run `npm ci` followed by **`npm run demo`**. Open the local URL printed by Vite. No GRID download, account, API key or video is needed.
+
+The SYNTHETIC dashboard offers Stomp, Comeback and Throw (two games). Try the Comeback fight around 29:30, select a moment and open Review mode. All players, positions, gold totals and events are fictional. The generator reads only [the scenario specification](docs/DEMO_SCENARIOS.md). Run `npm run demo:data` to recreate the three committed NDJSON files with the same seed. The regular loader and detector process those fixtures at startup. The separate `npm run dev` workflow below uses your local licensed dataset.
+
+## Overview
+
 Turning Point helps a League of Legends coach review a match. It streams local GRID events into a game timeline, ranks up to ten moments per game and plots them on a gold-difference chart. Select a moment to inspect the reason and jump to the corresponding public broadcast when a video is available. The rules run locally and require no model, paid service or API key.
 
 ## For judges: try it in 5 minutes
@@ -42,6 +50,12 @@ Open [the local dashboard](http://127.0.0.1:5173/) at the address printed by Vit
 ## Review a game
 
 Choose **Review mode** for a chronological walkthrough. Use **Prev** and **Next** or the arrow keys outside the form fields. Add a tag and a note to each moment. Annotations stay in localStorage for this browser and origin. **Export review sheet** downloads a Markdown file for the selected game with pause-adjusted video links where available. Keep sheets local and outside Git.
+
+Press **?** for shortcuts or to replay the introductory tour. **J/K** step forward and back, **Space** plays or pauses a linked video, **T** focuses the tag, **N** focuses notes, **E** exports the sheet and **P** opens or exits a film session. Text fields keep their editing keys. Space activates the focused control when navigating by keyboard.
+
+## Film sessions
+
+Tag moments in Review mode, then choose **Play film session** and a tag. **Start session** plays that series in game and clock order, with up to ten seconds on either side of each moment. Previous, Next, Replay clip and Skip clip control playback. Unlinked moments stay available for manual review. **Export playlist** saves a local Markdown list with timestamped links where available. Do not publish the sheet or commit it to Git.
 
 ## Compare patterns
 

@@ -1,3 +1,6 @@
+import {loadSeries} from '../src/load.js';
+import {detectMoments} from '../src/detect.js';
+import {describeGame,type Match} from '../src/patterns.js';
 import { defineConfig, type Plugin } from 'vite';
 import { readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
@@ -31,4 +34,27 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
     } catch { res.statusCode = 404; res.setHeader('content-type', 'text/plain'); res.end('Local Turning Point output missing. Run tp timeline and tp points for this series first.'); }
   });
 } };
-export default defineConfig({ root: here, plugins: [localDataApi], server: { host: '127.0.0.1', fs: { allow: [project] } } });
+async function syntheticApi():Promise<Plugin>{
+  const data=new Map<string,unknown>();
+  const matches:Match[]=[];
+  data.set('/teams',['Blue','Red'].map(id=>({id,name:id+' Demo'})));
+  data.set('/vods',[]);
+  for(const [id,title] of [['101','Stomp'],['102','Comeback'],['103','Throw']]){
+    const timeline=await loadSeries(resolve(project,'demo',id+'-'+title.toLowerCase()+'.ndjson'));
+    const points=detectMoments(timeline);
+    data.set('/series/'+id,timeline);
+    data.set('/points/'+id,points);
+    const info={seriesId:id,date:'2026-01-0'+(104-Number(id)),opponent:'Red Demo',tournament:title};
+    for(const g of timeline.games)matches.push(describeGame(info,g,points,'Blue Demo'));
+  }
+  data.set('/patterns',{summary:{failedSeries:0},matches});
+  return {name:'synthetic-only',configureServer(server){
+    server.middlewares.use('/api',(req,res)=>{
+      const key=new URL(req.url??'/','http://localhost').pathname;
+      if(!data.has(key)){res.writeHead(404).end();return}
+      res.setHeader('content-type','application/json');
+      res.end(JSON.stringify(data.get(key)));
+    });
+  }};
+}
+export default defineConfig(async ({mode})=>({ root: here, plugins: [mode==='demo'?await syntheticApi():localDataApi], server: { host: '127.0.0.1', fs: { allow: [project] } } }));

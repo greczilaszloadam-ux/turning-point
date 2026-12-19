@@ -38,10 +38,13 @@ export function formatSheet({seriesId,game,points,vod,anchor,teams,read}:Sheet){
   return lines.join('\n');
 }
 export function downloadSheet(sheet:Sheet) {
-  const url=URL.createObjectURL(new Blob([formatSheet(sheet)],{type:'text/markdown;charset=utf-8'}));
+  downloadMarkdown(formatSheet(sheet),'review-'+sheet.seriesId+'-g'+sheet.game.gameNumber+'.md');
+}
+export function downloadMarkdown(text:string,filename:string) {
+  const url=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
   const link=document.createElement('a');
   link.href=url;
-  link.download='review-'+sheet.seriesId+'-g'+sheet.game.gameNumber+'.md';
+  link.download=filename;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }

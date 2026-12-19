@@ -4,7 +4,13 @@ import {downloadSheet,empty,loadReview,reviewKey,tags,type Annotation,type Sheet
 import type {Moment} from './model.js';
 
 type Props=Omit<Sheet,'read'> & {selected:Moment;pick:(m:Moment)=>void};
-export function Review(props:Props){
+export type ReviewHandle={action:(key:'T'|'N'|'E')=>void};
+export const Review=React.forwardRef<ReviewHandle,Props>(function Review(props,ref){
+  const tag=useRef<HTMLSelectElement>(null),note=useRef<HTMLTextAreaElement>(null);
+  React.useImperativeHandle(ref,()=>({action(key){
+    if(key==='E')downloadSheet({...props,read});
+    else (key==='T'?tag:note).current?.focus();
+  }}));
   const {points,selected,seriesId,pick}=props;
   const index=points.indexOf(selected);
   const draft=useRef(new Map<string,Annotation>());
@@ -27,16 +33,7 @@ export function Review(props:Props){
     catch{warn(true)}
     refresh(n=>n+1);
   }
-  useEffect(()=>{
-    const key=(e:KeyboardEvent)=>{
-      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target instanceof HTMLElement &&
-        (e.target.isContentEditable||e.target.closest('input,textarea,select')))return;
-      const move=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
-      if(move && points[index+move]){e.preventDefault();pick(points[index+move])}
-    };
-    window.addEventListener('keydown',key);
-    return ()=>window.removeEventListener('keydown',key);
-  },[points,index,pick]);
+
   useEffect(()=>{if(points.some(m=>{try{loadReview(id(m));return false}catch{return true}}))warn(true)},[seriesId]);
   const progress=points.filter(m=>read(m).tag||read(m).note.trim()).length;
   return <section className="card review">
@@ -47,12 +44,12 @@ export function Review(props:Props){
     </div>
     <div className="meter"><div style={{width:(index+1)/points.length*100+'%'}}/></div>
     <div style={{display:'flex',gap:12,alignItems:'center'}}><div><MiniMap point={selected} teams={props.teams}/></div><h2>{selected.reason}</h2></div>
-    <label>Tag<select value={entry.tag} onChange={e=>edit({tag:e.target.value})}>
+    <label>Tag<select ref={tag} value={entry.tag} onChange={e=>edit({tag:e.target.value})}>
       <option value="">Untagged</option>{tags.map(tag=><option key={tag}>{tag}</option>)}
     </select></label>
-    <label>Note<textarea rows={4} value={entry.note} placeholder="What should we do differently?" onChange={e=>edit({note:e.target.value})}/></label>
+    <label>Note<textarea ref={note} rows={4} value={entry.note} placeholder="What should we do differently?" onChange={e=>edit({note:e.target.value})}/></label>
     <div className="review-status" role="status">{warning?'Storage unavailable. Export before leaving this game.':progress+' annotated · Saved in this browser'}</div>
     <button className="export" onClick={()=>downloadSheet({...props,read})}>Export review sheet ↓</button>
     <small>Markdown · Local use only</small>
   </section>;
-}
+});

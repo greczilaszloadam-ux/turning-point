@@ -5,12 +5,15 @@
     "typecheck": "tsc --noEmit",
     "batch:c9": "npm run tp -- batch --team \"Cloud9 Kia\"",
     "tp": "node dist/cli.js",
+    "demo:data": "node --experimental-strip-types scripts/demo-data.ts",
+    "demo": "npm run demo:data && vite --config web/vite.config.ts --mode demo",
     "dev": "vite --config web/vite.config.ts",
     "dev:vod": "vite --config spikes/vod-sync/vite.config.ts",
     "pretp": "tsc -p tsconfig.cli.json",
     "guard": "node scripts/guard.mjs"
   },
   "dependencies": {
+    "lucide-react": "0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

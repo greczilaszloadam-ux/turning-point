@@ -181,3 +181,19 @@ export function isHoldout(seriesId: string): boolean {
   for (const c of seriesId) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   return h % 5 === 0;
 }
+
+export interface WinNote { team: string; before: number; after: number; swing: number }
+
+/**
+ * Adds the win-chance change to each detected moment, from the side of the moment's team.
+ * Moments without a team (e.g. an even teamfight) get no note.
+ */
+export function annotateWin<P extends {gameNumber: number; gameClockSecond: number; team?: string}>(
+  points: P[], games: GameTimeline[], model: WinModel): Array<P & {win?: WinNote}> {
+  const r = (v: number) => Math.round(v * 1000) / 1000;
+  return points.map(p => {
+    const g = games.find(x => x.gameNumber === p.gameNumber);
+    const s = g && p.team ? winSwing(model, g, p.gameClockSecond, p.team) : undefined;
+    return s ? {...p, win: {team: p.team!, before: r(s.before), after: r(s.after), swing: r(s.swing)}} : {...p};
+  });
+}

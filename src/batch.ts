@@ -3,6 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {loadSeries} from './load.js';
 import {detectMoments,type Point} from './detect.js';
+import {annotateWin,type WinModel} from './winprob.js';
 import type {SeriesTimeline} from './types.js';
 
 export const root = resolve(process.env.STL_DATA_DIR ?? '../stl-hackathon-2026-grid-starter');
@@ -46,7 +47,8 @@ export async function generate(id:string, mode:'points'|'timeline'|'both', expec
     for (const g of data.games) g.gameNumber=expected.get(g.gameId)!;
     data.games.sort((a,b)=>a.gameNumber-b.gameNumber);
   }
-  const points = mode==='timeline' ? [] : detectMoments(data);
+  const model = JSON.parse(await readFile(new URL('../src/winprob-model.json', import.meta.url),'utf8')) as WinModel;
+  const points = mode==='timeline' ? [] : annotateWin(detectMoments(data),data.games,model);
   await mkdir(output,{recursive:true});
   if (mode!=='points') await writeFile(resolve(output,id+'.json'),JSON.stringify(data,null,2));
   if (mode!=='timeline') await writeFile(resolve(output,id+'-points.json'),JSON.stringify(points,null,2));

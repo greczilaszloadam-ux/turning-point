@@ -75,3 +75,19 @@ describe('training and prediction', () => {
     expect(isHoldout('2754505')).toBe(isHoldout('2754505'));
   });
 });
+
+import {annotateWin} from '../src/winprob.js';
+describe('annotateWin', () => {
+  it('adds a signed win-chance note to moments with a team', () => {
+    const g = game(Array.from({length: 30}, (_, t) => t < 10 ? 0 : 3000), 'Alpha');
+    const model = {version: 1, features: [...FEATURES], weights: FEATURES.map(f => f === 'gold' ? 0.5 : 0), bias: 0} as unknown as WinModel;
+    const [a, b, none] = annotateWin([
+      {gameNumber: 1, gameClockSecond: 600, team: 'a'},
+      {gameNumber: 1, gameClockSecond: 600, team: 'b'},
+      {gameNumber: 1, gameClockSecond: 600},
+    ], [g], model);
+    expect(a.win!.swing).toBeGreaterThan(0.2);
+    expect(b.win!.swing).toBeCloseTo(-a.win!.swing, 3);
+    expect(none.win).toBeUndefined();
+  });
+});

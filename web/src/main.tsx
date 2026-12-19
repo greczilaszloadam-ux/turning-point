@@ -122,8 +122,10 @@ useEffect(()=>{
   setSelected(null);
   setMessage('');
   pending.current=null;
-  if(videoReady && player.current && vod?.gameStartVideoSecond!=null){
-    player.current.cueVideoById({videoId,startSeconds:vod.gameStartVideoSecond});
+  // A new series can bring a new player that is not ready yet: only cue on a ready one.
+  const p=player.current;
+  if(videoReady && typeof p?.cueVideoById==='function' && vod?.gameStartVideoSecond!=null){
+    p.cueVideoById({videoId,startSeconds:vod.gameStartVideoSecond});
   }
 },[vod]);
 const picked=(m:Moment)=>{
@@ -134,7 +136,7 @@ const picked=(m:Moment)=>{
   const second=momentOffset(m,anchor,game.pauses);
   pending.current=second;
   setMessage('');
-  if(videoReady)player.current?.seekTo(second,true);
+  if(videoReady)player.current?.seekTo?.(second,true);
 };
 useEffect(()=>{
   if(!target||timeline?.seriesId!==target.game.seriesId)return;
@@ -147,7 +149,7 @@ useEffect(()=>{
     const start=manualAnchors.current[anchorKey(seriesId,gameNo)]??vod?.gameStartVideoSecond;
     pending.current=start==null?null:momentOffset({gameClockSecond:target.fact.at},start,game.pauses);
     if(start!=null)setAnchor(start);
-    if(videoReady&&pending.current!=null)player.current?.seekTo(pending.current,true);
+    if(videoReady&&pending.current!=null)player.current?.seekTo?.(pending.current,true);
     setTarget(null)
   }
   else{setError('Moment is missing. Refresh the batch outputs.');setTarget(null)}
@@ -159,7 +161,7 @@ const sync=()=>{
   if(!game)return;
   const typed=(document.getElementById('visible-clock') as HTMLInputElement).valueAsNumber;
   const manual=(document.getElementById('vod-second') as HTMLInputElement).valueAsNumber;
-  const current=Number.isFinite(manual)?manual:videoReady?player.current.getCurrentTime():NaN;
+  const current=Number.isFinite(manual)?manual:videoReady?(player.current?.getCurrentTime?.()??NaN):NaN;
   const next=syncAnchor(current,typed,game.pauses);
   if(next===null||typed>game.durationSeconds){setMessage('Check both times and pause on a live game frame.');return}
   manualAnchors.current[anchorKey(seriesId,gameNo)]=next;
@@ -201,8 +203,8 @@ useEffect(()=>{
     if(cmd==='Space'){
       if(e.target instanceof Element && e.target.closest('button,summary,[role="button"],a'))return;
       e.preventDefault();
-      if(videoReady&&player.current){
-        const p=player.current;
+      const p=player.current;
+      if(videoReady&&typeof p?.getPlayerState==='function'){
         p.getPlayerState()===1?p.pauseVideo():p.playVideo();
       }
     }else if(cmd==='P'){

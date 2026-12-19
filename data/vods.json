@@ -130,5 +130,38 @@
     "gameStartVideoSecond": 17981,
     "confidence": "high",
     "offsetConfidence": "high"
+  },
+  {
+    "seriesId": "2980509",
+    "date": "2026-09-12T20:00:00Z",
+    "opponent": "Shopify Rebellion",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 1,
+    "youtubeUrl": "https://www.youtube.com/watch?v=j5W1x85HrLg",
+    "gameStartVideoSecond": 6091,
+    "confidence": "high",
+    "offsetConfidence": "medium"
+  },
+  {
+    "seriesId": "2980509",
+    "date": "2026-09-12T20:00:00Z",
+    "opponent": "Shopify Rebellion",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 2,
+    "youtubeUrl": "https://www.youtube.com/watch?v=j5W1x85HrLg",
+    "gameStartVideoSecond": 9292,
+    "confidence": "high",
+    "offsetConfidence": "medium"
+  },
+  {
+    "seriesId": "2980509",
+    "date": "2026-09-12T20:00:00Z",
+    "opponent": "Shopify Rebellion",
+    "tournament": "LCS - Split 3 2026",
+    "gameNumber": 3,
+    "youtubeUrl": "https://www.youtube.com/watch?v=j5W1x85HrLg",
+    "gameStartVideoSecond": 12131,
+    "confidence": "high",
+    "offsetConfidence": "medium"
   }
 ]

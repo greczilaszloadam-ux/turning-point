@@ -4,7 +4,8 @@ import {detectMoments} from '../src/detect.js';
 import {describeGame,type Match} from '../src/patterns.js';
 import { defineConfig, type Plugin } from 'vite';
 import { readFile, writeFile } from 'node:fs/promises';
-import {userVod,upsertVod} from './src/vodStore.js';
+import {userVod,upsertVod,youtubeId} from './src/vodStore.js';
+import {streamStart,liveAnchor} from '../src/vodAnchor.js';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +16,27 @@ const teamsFromCsv = (csv: string) => csv.split(/\r?\n/).slice(1).filter(Boolean
   const cells = row.match(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)?.map(cell => cell.replace(/^,/, '').replace(/^"|"$/g, '').replace(/""/g, '"')) ?? [];
   return { title: cells[0], id: cells[1], name: cells[2] };
 }).filter(team => team.title === 'lol');
+const csvRows = (csv: string) => {
+  const [header, ...lines] = csv.split(/\r?\n/).filter(Boolean);
+  const split = (row: string) => row.match(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)?.map(cell => cell.replace(/^,/, '').replace(/^"|"$/g, '').replace(/""/g, '"')) ?? [];
+  const keys = split(header);
+  return lines.map(line => { const cells = split(line); return Object.fromEntries(keys.map((k, i) => [k, cells[i] ?? ''])) as Record<string, string>; });
+};
+const starterDir = () => process.env.STL_DATA_DIR ?? resolve(workspace, 'stl-hackathon-2026-grid-starter');
+/** Start second of a game in a live-archive VOD, from YouTube's stream start and GRID's game start. */
+async function autoAnchor(url: URL) {
+  const id = youtubeId(url.searchParams.get('url') ?? '');
+  const series = url.searchParams.get('series') ?? '';
+  const game = url.searchParams.get('game') ?? '';
+  if (!id || !/^\d+$/.test(series) || !/^\d$/.test(game)) return { anchor: null, reason: 'Missing video, series or game.' };
+  const row = csvRows(await readFile(resolve(starterDir(), 'meta/games.csv'), 'utf8')).find(r => r.series_id === series && r.game_number === game);
+  if (!row?.started_at) return { anchor: null, reason: 'GRID has no start time for this game.' };
+  const page = await fetch('https://www.youtube.com/watch?v=' + id, { headers: { 'accept-language': 'en' } }).then(r => r.ok ? r.text() : '').catch(() => '');
+  const stream = streamStart(page);
+  if (!stream) return { anchor: null, reason: 'This video is not a live-stream archive, so its start time is unknown.' };
+  const anchor = liveAnchor(row.started_at, stream);
+  return anchor === null ? { anchor: null, reason: 'This game does not fall inside this broadcast.' } : { anchor };
+}
 const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer(server) {
   server.middlewares.use('/api', async (req, res, next) => {
     if (req.method === 'POST' && req.url === '/vods') {
@@ -36,7 +58,8 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
     const url = new URL(req.url ?? '/', 'http://localhost');
     try {
       let payload: string;
-      if (url.pathname === '/vods') payload = await readFile(resolve(project, 'data/vods.json'), 'utf8');
+      if (url.pathname === '/vod-anchor') payload = JSON.stringify(await autoAnchor(url).catch(() => ({ anchor: null, reason: 'Automatic start failed. Use Sync instead.' })));
+      else if (url.pathname === '/vods') payload = await readFile(resolve(project, 'data/vods.json'), 'utf8');
       else if (url.pathname === '/scout') payload=await readFile(resolve(workspace,'out/scout/index.json'),'utf8');
       else if (url.pathname === '/patterns') payload=await readFile(resolve(workspace,'out/batch-Cloud9-Kia.json'),'utf8');
       else if (url.pathname === '/teams') payload = JSON.stringify(teamsFromCsv(await readFile(resolve(process.env.STL_DATA_DIR ?? resolve(workspace, 'stl-hackathon-2026-grid-starter'), 'meta/teams.csv'), 'utf8')));

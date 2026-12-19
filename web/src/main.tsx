@@ -77,9 +77,17 @@ const storeVideo=async(youtubeUrl:string,start:number|null)=>{
 };
 const saveVideo=async(youtubeUrl:string,start:number|null)=>{
   delete manualAnchors.current[anchorKey(seriesId,gameNo)];
+  let found='';
+  if(start==null&&!demo){
+    // Official broadcasts are live archives: the start can be computed from YouTube's and GRID's clocks.
+    const q=new URLSearchParams({url:youtubeUrl,series:seriesId,game:String(gameNo)});
+    const auto=await fetch('/api/vod-anchor?'+q).then(r=>r.json()).catch(()=>({anchor:null,reason:''}));
+    if(typeof auto.anchor==='number'){start=auto.anchor;found=' The game start was found automatically.'}
+    else if(auto.reason)found=' '+auto.reason;
+  }
   const where=await storeVideo(youtubeUrl,start);
   setEditingVideo(false);
-  setMessage(start==null?`Video saved ${where}. Now pause where the game clock shows and press Sync.`:`Video saved ${where}.`);
+  setMessage(start==null?`Video saved ${where}.${found} Pause where the game clock shows and press Sync.`:`Video saved ${where}.${found}`);
   return '';
 };
 const openFilm=()=>{if(videoReady)player.current?.pauseVideo?.();setFilm(true)};

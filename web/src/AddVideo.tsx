@@ -29,7 +29,7 @@ export function AddVideo({gameNumber,current,save,onCancel}:AddVideoProps){
     <input id="add-video-link" type="text" inputMode="url" autoComplete="off" placeholder="https://www.youtube.com/watch?v=…" value={link} onChange={e=>setLink(e.target.value)}/>
     <label htmlFor="add-video-start">Game starts at (video time, optional)</label>
     <input id="add-video-start" placeholder={fromLink!=null?String(fromLink)+' s (from the link)':'e.g. 1:41:31'} value={start} onChange={e=>setStart(e.target.value)}/>
-    <p className="add-video-hint">Don't know the start? Leave it empty. Once the video loads, pause on a frame where the in-game clock shows, type that clock under Sync and press Sync.</p>
+    <p className="add-video-hint">Don't know the start? Leave it empty. For official live-stream archives it is found automatically. Otherwise pause where the in-game clock shows, type that clock under Sync and press Sync.</p>
     <div className="add-video-actions">
       <button type="submit" disabled={busy}>{busy?'Saving…':current?'Save video':'Add video'}</button>
       {onCancel&&<button type="button" className="ghost" onClick={onCancel}>Cancel</button>}

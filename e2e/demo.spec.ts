@@ -10,6 +10,7 @@ test.describe('synthetic demo smoke test', () => {
 
   test('loads the demo, explains a moment and opens the film session', async ({page}) => {
     await page.goto('/');
+    await page.getByRole('button', {name: 'Game review'}).click();
     await expect(page.locator('#series')).toContainText('Blue Demo vs Red Demo');
     await expect(page.locator('footer')).toContainText('SYNTHETIC');
 
@@ -33,6 +34,8 @@ test.describe('synthetic demo smoke test', () => {
     const views = page.getByRole('navigation', {name: 'Main views'});
     const first = views.getByRole('button').first();
     await expect(first).toHaveAccessibleName('Scouting');
+    // The app opens on Scouting.
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
     await first.click();
     await expect(first).toHaveAttribute('aria-pressed', 'true');
     const team = page.getByLabel('Scout team');
@@ -51,6 +54,7 @@ test.describe('synthetic demo smoke test', () => {
 
   test('replay live and compare open from the toolbar', async ({page}) => {
     await page.goto('/');
+    await page.getByRole('button', {name: 'Game review'}).click();
     await page.getByRole('button', {name: 'Replay live'}).click();
     await expect(page.getByRole('heading', {name: /Replay live/})).toBeVisible();
     await page.getByRole('button', {name: 'Next turning point'}).click();

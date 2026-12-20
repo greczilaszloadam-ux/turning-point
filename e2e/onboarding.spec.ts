@@ -23,6 +23,7 @@ test.describe('first visit',()=>{
   test('a YouTube video can be linked to a game',async({page})=>{
     await page.addInitScript(()=>localStorage.setItem('tp.tour.v2','seen'));
     await page.goto('/');
+    await page.getByRole('button',{name:'Game review'}).click();
     await page.getByLabel(/YouTube link for game 1/).fill('not a link');
     await page.getByRole('button',{name:'Add video'}).click();
     await expect(page.getByText('Paste a YouTube link')).toBeVisible();
@@ -31,6 +32,7 @@ test.describe('first visit',()=>{
     await expect(page.getByText('Video saved in this browser.')).toBeVisible();
     await expect(page.getByText('VOD second 6091')).toBeVisible();
     await page.reload();
+    await page.getByRole('button',{name:'Game review'}).click();
     await expect(page.getByText('VOD second 6091')).toBeVisible();
   });
 });

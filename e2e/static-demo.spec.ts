@@ -29,6 +29,10 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   const button=(name:string)=>page.getByRole('button',{name,exact:true});
   await button('Skip tour').click();
   await expect(page.locator('footer')).toContainText('SYNTHETIC');
+  // Skipping the tour lands judges on Scouting.
+  await expect(button('Scouting')).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByRole('heading',{name:'Blue Demo · 4 games'})).toBeVisible();
+  await button('Game review').click();
   await expect(page.locator('button.moment-row')).toHaveCount(10);
   await expect(page.locator('#series')).toHaveValue('101');
   await expect(page.getByRole('group',{name:'Game 1 champions'})).toContainText('Starfall');

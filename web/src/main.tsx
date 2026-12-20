@@ -32,12 +32,13 @@ const linkedSeries=query.get('series')?.match(/^\d+$/)?.[0];
 const linkedGame=Number(query.get('game'));
 if(demo)document.title='Turning Point · SYNTHETIC demo';
 const fmt=(n:number)=>`${n<0?'−':'+'}${Math.abs(Math.round(n)).toLocaleString()}`;const clock=(s:number)=>`${s>=3600?Math.floor(s/3600)+':':''}${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-function App(){const[vods,setVods]=useState<Vod[]>([]),[seriesId,setSeriesId]=useState(''),[timeline,setTimeline]=useState<Timeline|null>(null),[points,setPoints]=useState<Moment[]>([]),[teams,setTeams]=useState<Record<string,string>>({}),[gameNo,setGameNo]=useState(1),[error,setError]=useState(''),[anchor,setAnchor]=useState<number|null>(null),[videoReady,setVideoReady]=useState(false);const player=useRef<any>(null);const playerBox=useRef<HTMLDivElement>(null);const [patternsView,showPatterns]=useState(false);
+function App(){const[vods,setVods]=useState<Vod[]>([]),[seriesId,setSeriesId]=useState(''),[timeline,setTimeline]=useState<Timeline|null>(null),[points,setPoints]=useState<Moment[]>([]),[teams,setTeams]=useState<Record<string,string>>({}),[gameNo,setGameNo]=useState(1),[error,setError]=useState(''),[anchor,setAnchor]=useState<number|null>(null),[videoReady,setVideoReady]=useState(false);const player=useRef<any>(null);const playerBox=useRef<HTMLDivElement>(null);// Opens on Scouting, the analyst's starting point; a shared ?series= link opens that game instead.
+const [patternsView,showPatterns]=useState(!linkedSeries);
 const [matches,setMatches]=useState<Match[]>([]);
 const [batchError,setBatchError]=useState('');
 const [target,setTarget]=useState<Jump|null>(null);
 const [inspect,setInspect]=useState<Jump|null>(null);
-const [tool,setTool]=useState<'Scouting'|'Patterns'|'Search'>('Patterns');
+const [tool,setTool]=useState<'Scouting'|'Patterns'|'Search'>('Scouting');
 const [catalog,setCatalog]=useState<ScoutGame[]>([]);
 const [missing,setMissing]=useState(false);
 useEffect(()=>{
@@ -212,9 +213,15 @@ const [guide,setGuide]=useState<'help'|'tour'|null>(()=>{
   try{return shouldTour(localStorage)?'tour':null}catch{return 'tour'}
 });
 const closeGuide=()=>{
-  if(guide==='tour'){try{localStorage.setItem(tourKey,'seen')}catch{/* Storage may be disabled. */}}
+  if(guide==='tour'){
+    try{localStorage.setItem(tourKey,'seen')}catch{/* Storage may be disabled. */}
+    // The tour walks through Game review; afterwards (or on Skip) land on Scouting again.
+    if(!linkedSeries){setTool('Scouting');showPatterns(true)}
+  }
   setGuide(null);
 };
+// Tour steps point at Game review parts, so show that view while the tour runs.
+useEffect(()=>{if(guide==='tour')showPatterns(false)},[guide]);
 useEffect(()=>{
   if(focusAction&&editor.current){
     editor.current.action(focusAction);

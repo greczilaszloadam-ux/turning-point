@@ -5,6 +5,32 @@ import {matchingVod,type Vod} from './model.js';
 
 export type Jump={game:{seriesId:string;gameNumber:number};fact:{at:number;type:string}};
 export type Hit={game:ScoutGame;at:number;type:string};
+
+/** Active roster champions only. A repeated player entry cannot add a second game. */
+export function lineup(game:ScoutGame,team:string):string[]{
+  const picks=game.draft?.[team];
+  if(!Array.isArray(picks))return [];
+  return [...new Set(picks.map(name=>name.trim()).filter(Boolean))];
+}
+
+function championPool(games:ScoutGame[],team:string){
+  const records=new Map<string,{name:string;games:number;wins:number;losses:number}>();
+  let recorded=0;
+  for(const game of games){
+    const picks=lineup(game,team);
+    if(!picks.length||!game.teams.includes(game.winner))continue;
+    recorded++;
+    for(const name of picks){
+      const row=records.get(name)??{name,games:0,wins:0,losses:0};
+      row.games++;
+      if(game.winner===team)row.wins++;
+      else row.losses++;
+      records.set(name,row);
+    }
+  }
+  const champions=[...records.values()].sort((a,b)=>b.games-a.games||a.name.localeCompare(b.name));
+  return {recorded,champions};
+}
 export function broadcast({game:g,at}:Hit,vods:Vod[]){
   const v=matchingVod(vods,g.seriesId,g.gameNumber);
   if(!v?.youtubeUrl||v.gameStartVideoSecond==null)return;
@@ -31,5 +57,10 @@ export function scout(games:ScoutGame[],team:string,vods:Vod[]){
   const events=group.flatMap(game=>game.events.filter(e=>e.team===team).map(e=>({...e,game})));
   const top=[...new Set(events.map(e=>e.type))].map(type=>row(label(type),events.filter(e=>e.type===type),events.length))
     .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)).slice(0,3);
-  return {count:group.length,small:group.length<MIN_GAMES,firsts,timing,comeback,top};
+  const wins=group.filter(g=>g.winner===team).length;
+  const losses=group.filter(g=>g.winner!==team&&g.teams.includes(g.winner)).length;
+  const dates=group.map(g=>g.date.slice(0,10)).filter(Boolean).sort();
+  return {team,count:group.length,wins,losses,from:dates[0],to:dates.at(-1),
+    small:group.length<MIN_GAMES,firsts,timing,comeback,top,...championPool(group,team)};
 }
+export type ScoutSummary=ReturnType<typeof scout>;

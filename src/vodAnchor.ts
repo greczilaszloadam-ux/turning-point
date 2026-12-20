@@ -25,8 +25,10 @@ export function streamEnd(html: string): Date | null {
  *  (before the stream, after its end, or more than 12 h in). */
 export function liveAnchor(gameStartedAt: string, stream: Date, lead = BROADCAST_LEAD_SECONDS, end: Date | null = null): number | null {
   const started = new Date(gameStartedAt).getTime();
-  if (Number.isNaN(started)) return null;
+  if (Number.isNaN(started) || started < stream.getTime()) return null;
   if (end && started >= end.getTime()) return null;
   const anchor = Math.round((started - stream.getTime()) / 1000 + lead);
+  // The broadcast delay can move an otherwise valid start beyond the last frame.
+  if (end && stream.getTime() + anchor * 1000 >= end.getTime()) return null;
   return anchor >= 0 && anchor <= 12 * 3600 ? anchor : null;
 }

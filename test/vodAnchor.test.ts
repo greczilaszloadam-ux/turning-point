@@ -7,6 +7,18 @@ describe('live archive anchor',()=>{
     expect(streamStart(html)?.toISOString()).toBe('2026-09-12T18:30:07.000Z');
     expect(streamStart('<html>no live details</html>')).toBeNull();
     expect(streamEnd(html)?.toISOString()).toBe('2026-09-12T22:10:00.000Z');
+    expect(streamEnd('<html>no live details</html>')).toBeNull();
+    expect(streamEnd('"liveBroadcastDetails":{"endTimestamp":"invalid"}')).toBeNull();
+  });
+  it('keeps both the game and the delayed video second inside the stream',()=>{
+    const start=new Date('2026-09-12T18:00:00Z');
+    const end=new Date('2026-09-12T19:00:00Z');
+    const seek=(time:string)=>liveAnchor('2026-09-12T'+time+'Z',start,13,end);
+    expect(seek('17:59:59')).toBeNull();
+    expect(seek('18:00:00')).toBe(13);
+    expect(seek('18:59:46')).toBe(3599);
+    expect(seek('18:59:47')).toBeNull();
+    expect(seek('19:00:00')).toBeNull();
   });
   it('matches the anchor measured by hand for C9 vs SR game 1',()=>{
     expect(liveAnchor('2026-09-12T20:11:24.921Z',new Date('2026-09-12T18:30:07Z'))).toBe(6091);

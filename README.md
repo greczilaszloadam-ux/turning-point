@@ -96,4 +96,8 @@ See the [JetBrains log](docs/JETBRAINS.md) and [AI workflow](docs/AI_WORKFLOW.md
 
 ### Opponent scouting
 
+Select **Scouting**, choose an opponent and click **Scouting report ↓**. Open the downloaded HTML and use **Print → Save as PDF** for a one-page summary. The report includes the team's record, first objectives, decisive phases, comeback wins and top turning points. Keep reports from licensed matches local.
+
+When active rosters are available, the champion pool ranks champions by games played and shows team wins and losses for each. The report includes the five most played. Game review shows both lineups. Bans and incomplete draft attempts do not count as appearances. The synthetic demo contains no champion picks.
+
 Run `npm run scout` from the project directory with the licensed starter available. This indexes valid finished LoL games for every team under `../out/scout/`. Keep this local directory out of version control. Rebuild after changing detector rules. Open **Scouting** in the top navigation and choose a team. The synthetic demo includes its own scouting data. Click a time to inspect the play on the game timeline. A **VOD** link opens the broadcast using its start offset and pauses. **Local** means no video is mapped.

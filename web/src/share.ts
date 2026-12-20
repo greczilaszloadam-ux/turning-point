@@ -12,7 +12,7 @@ function link(s:Sheet,p:Moment){
     return 'https://youtu.be/'+id+'?t='+Math.round(toVodSecond(p.gameClockSecond,s.anchor,s.game.pauses));
   }catch{return}
 }
-const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+export const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const safe=(s:string)=>s.replace(/@/g,'@\u200b').replace(/([\\*_~|<>`#\[\]()])/g,'\\$1').replace(/:\/\//g,':\u200b//');
 function rows(s:Sheet){
   return orderMoments(s.points.filter(p=>p.gameNumber===s.game.gameNumber),false).map(p=>({
@@ -21,19 +21,25 @@ function rows(s:Sheet){
   }));
 }
 const heading=(s:Sheet)=>'Series '+s.seriesId+' · Game '+s.game.gameNumber+' · '+Object.values(s.teams).join(' vs ');
-export function htmlReview(sheets:Sheet[]){
+export function printDocument(title:string,css:string,body:string){
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Turning Point review</title><style>
+<title>${esc(title)}</title><style>
 body{max-width:740px;margin:auto;padding:2rem;color:#142d44;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+@media print{body{padding:0;font-size:10pt}.hint{display:none}}
+${css}
+</style><body><p class="hint">Use Print → Save as PDF. Keep licensed game data local.</p>${body}</body></html>`;
+}
+export function htmlReview(sheets:Sheet[]){
+  return printDocument('Turning Point review',`
 h1,h2{line-height:1.2}h3{margin:0;color:#155477}article{padding:1rem 0;border-top:2px solid #a9c5db}
 aside{background:#edf5fa;padding:1rem;white-space:pre-wrap}a{color:#143f98}section{margin:2rem 0}
-@media print{body{padding:0;font-size:10pt}article{break-inside:avoid}section+section{break-before:page}a:after{content:" " attr(href)}.hint{display:none}}
-</style><body><h1>Turning Point · Review</h1><p class="hint">Use Print → Save as PDF. Keep licensed game data local.</p>`+
+@media print{article{break-inside:avoid}section+section{break-before:page}a:after{content:" " attr(href)}}
+`,'<h1>Turning Point · Review</h1>'+
   sheets.map(s=>'<section><h2>'+esc(heading(s))+'</h2>'+rows(s).map(r=>
     '<article><h3>'+esc(r.title)+'</h3><p>'+esc(r.reason)+'</p>Gold '+esc(r.gold)+' · '+
     (r.url?'<a href="'+esc(r.url)+'">Watch broadcast</a>':'No synced broadcast')+
     '<aside><b>'+esc(r.review.tag||'Untagged')+'</b>\n'+esc(r.review.note)+'</aside></article>'
-  ).join('')+'</section>').join('')+'</body></html>';
+  ).join('')+'</section>').join(''));
 }
 export function discordReview(sheets:Sheet[]){
   const messages:string[]=[];

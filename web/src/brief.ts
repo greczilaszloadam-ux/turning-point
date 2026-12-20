@@ -20,7 +20,9 @@ export type Brief={
   headline:string;
   howTheyWin:string[];
   howTheyLose:string[];
-  draft:{bans:{champion:string;why:string}[];note:string};
+  draft:{bans:{champion:string;why:string;short?:string}[];note:string};
+  /** Optional headline figures for the page: a figure from the evidence and a few words after it. */
+  keys?:{win:{stat:string;text:string}[];lose:{stat:string;text:string}[]};
   film:{clip:number;watchFor:string}[];
   practice:string[];
 };
@@ -74,7 +76,8 @@ function numbersIn(text:string){
   return out;
 }
 function textOf(b:Brief){
-  return [b.headline,...b.howTheyWin,...b.howTheyLose,...b.draft.bans.map(x=>x.why),b.draft.note,...b.film.map(x=>x.watchFor),...b.practice];
+  const keys=[...(b.keys?.win??[]),...(b.keys?.lose??[])].map(k=>k.stat+' '+k.text);
+  return [b.headline,...b.howTheyWin,...b.howTheyLose,...b.draft.bans.flatMap(x=>[x.why,x.short??'']),b.draft.note,...b.film.map(x=>x.watchFor),...b.practice,...keys];
 }
 
 /**
@@ -128,6 +131,8 @@ Write JSON matching the Brief type in web/src/brief.ts:
 - howTheyWin, howTheyLose: two or three sentences each, each tied to a figure from the evidence ("X of Y").
 - draft.bans: up to three champions from the evidence with a one-sentence reason.
 - draft.note: one sentence on picks or side choice.
+- keys.win and keys.lose: three each, {stat, text}: stat is one figure from the evidence ("4 / 4", "+3,478", "29:50"), text is at most six words.
+- each ban may carry short: at most six words.
 - film: three to five entries; clip is the index from evidence.clips; watchFor says what the players should notice.
 - practice: three concrete drills for the week, each linked to a weakness or habit in the evidence.
 Rules: use only numbers, champions and game clocks that appear in the evidence. Write "TBD" rather than guess.

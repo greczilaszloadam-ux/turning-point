@@ -39,8 +39,8 @@ export function Compare({current,options,defaultTeam,exit}:Props){
       {error&&<p role="alert">{error}</p>}
       {paths&&other&&<>
         <svg viewBox="0 0 640 220" role="img" aria-label={'Gold difference over time: '+current.label+' (solid) and '+other.label+' (dashed)'}>
-          <path d="M0 110H640" stroke="#64788a" strokeDasharray="3 4"/>
-          <polyline points={paths.a} fill="none" stroke="#84d2ff" strokeWidth="2.5"/>
+          <path d="M0 110H640" stroke="#71757d" strokeDasharray="3 4"/>
+          <polyline points={paths.a} fill="none" stroke="#dfe0e2" strokeWidth="2.5"/>
           <polyline points={paths.b} fill="none" stroke="#ffd36b" strokeWidth="2.5" strokeDasharray="7 4"/>
         </svg>
         <div className="replay-legend"><span>— {current.label} · {names(current)}</span><span>±{paths.max.toLocaleString('en-US')} gold · 0–{clock(paths.end)}</span><span>- - {other.label} · {names(other)}</span></div>

@@ -1,20 +1,20 @@
-.explanation{margin:0 10px 8px;color:#c0d8ec;font-size:14px;line-height:1.55}
-.explanation summary{color:#8ed1ff;padding:6px 0;cursor:pointer}
-.explanation summary span{float:right;color:#c6dcf3;font:12px 'DM Mono',monospace;padding-top:4px}
+.explanation{margin:0 10px 8px;color:#d4d5d8;font-size:14px;line-height:1.55}
+.explanation summary{color:#dfe0e2;padding:6px 0;cursor:pointer}
+.explanation summary span{float:right;color:#dfe0e2;font:12px 'JetBrains Mono',monospace;padding-top:4px}
 .explanation[open] summary{font-weight:600}
-.evidence-body{padding:16px;background:#071725;border:1px solid #2d4960;border-radius:10px}
+.evidence-body{padding:16px;background:#161719;border:1px solid #424449;border-radius:10px}
 .evidence-body dl{margin:0}
-.evidence-body h3,.evidence-body strong,.evidence-body dt{font-weight:600;color:#f9fafb;font-size:14px}
+.evidence-body h3,.evidence-body strong,.evidence-body dt{font-weight:600;color:#fafafa;font-size:14px}
 .evidence-body h3{margin:14px 0 3px}
 .evidence-body dd{margin:0 0 12px}
-.participants{display:flex;gap:12px;align-items:center;padding-top:12px;border-top:1px solid #28465c}
+.participants{display:flex;gap:12px;align-items:center;padding-top:12px;border-top:1px solid #3e4045}
 .participants svg{flex-shrink:0}
-.evidence-body small{display:block;color:#aac6df}
-.evidence-body>.chart-axis{font-size:12px;color:#b9d3e6;padding:0}
+.evidence-body small{display:block;color:#c2c4c7}
+.evidence-body>.chart-axis{font-size:12px;color:#cdcfd2;padding:0}
 .evidence-body>svg{display:block;width:100%;margin:7px 0}
-.similar-game{border-top:1px solid #33516b;padding-top:8px;margin-top:8px;overflow-wrap:anywhere}
-.game-context{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0 12px;font-size:14px;color:#bbd2e8}
-.game-context .draft strong{color:#edf7ff}
+.similar-game{border-top:1px solid #4a4c51;padding-top:8px;margin-top:8px;overflow-wrap:anywhere}
+.game-context{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0 12px;font-size:14px;color:#cfd1d4}
+.game-context .draft strong{color:#dfe0e2}
 
 /* Add a video */
 .add-video{display:grid;gap:6px;margin-top:12px;max-width:560px}

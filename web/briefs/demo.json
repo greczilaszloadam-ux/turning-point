@@ -17,23 +17,77 @@
     ],
     "draft": {
       "bans": [
-        {"champion": "Rainfox", "why": "Their jungle comfort pick, played in 4 of 4 games, and the engine of their early objective control."},
-        {"champion": "Starfall", "why": "Picked in 4 of 4 games and their opening pick in 2 of 4: take away the first-pick plan."},
-        {"champion": "Briarwing", "why": "Their top laner played it in 3 of 4 games; banning it forces a less practised top pick."}
+        {
+          "champion": "Rainfox",
+          "why": "Their jungle comfort pick, played in 4 of 4 games, and the engine of their early objective control.",
+          "short": "Jungle comfort, 4 of 4 games"
+        },
+        {
+          "champion": "Starfall",
+          "why": "Picked in 4 of 4 games and their opening pick in 2 of 4: take away the first-pick plan.",
+          "short": "Picked in 4 of 4 games"
+        },
+        {
+          "champion": "Briarwing",
+          "why": "Their top laner played it in 3 of 4 games; banning it forces a less practised top pick.",
+          "short": "Top comfort, 3 of 4 games"
+        }
       ],
       "note": "They banned Sunforge in 4 of 4 games. Keep Sunforge ready: it is the champion they fear most."
     },
     "film": [
-      {"clip": 1, "watchFor": "How Red Demo forces the fight at 29:50 while trailing, and where Blue Demo's carries stand when it starts."},
-      {"clip": 0, "watchFor": "The comeback at 31:20: count how many Blue Demo players are in position before the engage."},
-      {"clip": 2, "watchFor": "The swing at 32:00 right after the comeback: what Blue Demo gives up while regrouping."},
-      {"clip": 4, "watchFor": "Their 20:30 gold swing in a game they won: this is the version of the mid game we have to stop."}
+      {
+        "clip": 1,
+        "watchFor": "How Red Demo forces the fight at 29:50 while trailing, and where Blue Demo's carries stand when it starts."
+      },
+      {
+        "clip": 0,
+        "watchFor": "The comeback at 31:20: count how many Blue Demo players are in position before the engage."
+      },
+      {
+        "clip": 2,
+        "watchFor": "The swing at 32:00 right after the comeback: what Blue Demo gives up while regrouping."
+      },
+      {
+        "clip": 4,
+        "watchFor": "Their 20:30 gold swing in a game they won: this is the version of the mid game we have to stop."
+      }
     ],
     "practice": [
       "Early trade drill: give up the first dragon and herald on purpose and take top-side camps and plates instead. They took 12 of 12 first objectives, so contesting them is not the plan.",
       "Deficit scrims: play 2 scrim games from a 3,000 gold deficit and hold the map until the 29:50 window. They lost 2 of 4 of their leads.",
       "Late-fight rehearsal: replay the 29:50 and 31:20 engages, then run the same five-player engage timing in practice."
-    ]
+    ],
+    "keys": {
+      "win": [
+        {
+          "stat": "4 / 4",
+          "text": "Rainfox and Starfall picked"
+        },
+        {
+          "stat": "12 / 12",
+          "text": "first objectives taken"
+        },
+        {
+          "stat": "+3,478",
+          "text": "average gold at 15:00"
+        }
+      ],
+      "lose": [
+        {
+          "stat": "2 / 4",
+          "text": "leads of 3,000+ gold thrown"
+        },
+        {
+          "stat": "29:50",
+          "text": "late fights decide the losses"
+        },
+        {
+          "stat": "0 / 2",
+          "text": "comebacks after falling behind"
+        }
+      ]
+    }
   },
   "Red Demo": {
     "team": "Red Demo",
@@ -53,21 +107,72 @@
     ],
     "draft": {
       "bans": [
-        {"champion": "Moonwell", "why": "Support pick in 4 of 4 games and their blue-side first pick: the core of their late engage."},
-        {"champion": "Stonekin", "why": "Top pick in 4 of 4 games; their front line in the late fights."},
-        {"champion": "Vespera", "why": "Mid pick in 3 of 4 games and their red-side opener in 2 of 3."}
+        {
+          "champion": "Moonwell",
+          "why": "Support pick in 4 of 4 games and their blue-side first pick: the core of their late engage.",
+          "short": "Support, 4 of 4 games"
+        },
+        {
+          "champion": "Stonekin",
+          "why": "Top pick in 4 of 4 games; their front line in the late fights.",
+          "short": "Top, 4 of 4 games"
+        },
+        {
+          "champion": "Vespera",
+          "why": "Mid pick in 3 of 4 games and their red-side opener in 2 of 3.",
+          "short": "Mid, 3 of 4 games"
+        }
       ],
       "note": "They banned Mistcap in 4 of 4 games, so Mistcap is a pick they do not want to face."
     },
     "film": [
-      {"clip": 1, "watchFor": "The 29:50 fight: what they wait for before they commit, while still behind."},
-      {"clip": 0, "watchFor": "The 31:20 comeback: which of their champions starts the engage."},
-      {"clip": 3, "watchFor": "The swing at 30:00 in the same game as 29:50: how fast they convert the fight into gold."}
+      {
+        "clip": 1,
+        "watchFor": "The 29:50 fight: what they wait for before they commit, while still behind."
+      },
+      {
+        "clip": 0,
+        "watchFor": "The 31:20 comeback: which of their champions starts the engage."
+      },
+      {
+        "clip": 3,
+        "watchFor": "The swing at 30:00 in the same game as 29:50: how fast they convert the fight into gold."
+      }
     ],
     "practice": [
       "Closing drill: from a 3,000 gold lead at 20:00, practise turning towers and vision into a finish before 29:50.",
       "Fight-denial drill: when they group for a late fight, practise refusing it and taking objectives on the other side of the map.",
       "Early pressure: keep taking first dragon and herald (they conceded 4 of 4 of each) and convert that lead into structures, not kills."
-    ]
+    ],
+    "keys": {
+      "win": [
+        {
+          "stat": "2 / 4",
+          "text": "wins after a 3,000 deficit"
+        },
+        {
+          "stat": "29:50",
+          "text": "late teamfight comebacks"
+        },
+        {
+          "stat": "4 / 4",
+          "text": "Moonwell support every game"
+        }
+      ],
+      "lose": [
+        {
+          "stat": "0 / 12",
+          "text": "first objectives taken"
+        },
+        {
+          "stat": "-3,477",
+          "text": "average gold at 15:00"
+        },
+        {
+          "stat": "1 / 3",
+          "text": "wins on red side"
+        }
+      ]
+    }
   }
 }

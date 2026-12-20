@@ -40,9 +40,9 @@ export function Explanation({point:p,game,teams,expanded}:{point:Moment;game:Gam
       <div>{teams[side]??'First team'} lead · {span}</div>
       {d.gold.length>1&&<>
       <svg viewBox="0 0 300 88" role="img" aria-label={'Gold difference from '+time(d.start)+' to '+time(d.end)+' · '+span}>
-        <path d="M6 44H294" stroke="#64788a" strokeDasharray="3 4"/>
+        <path d="M6 44H294" stroke="#71757d" strokeDasharray="3 4"/>
         <path d={'M'+d.marker+' 2V86'} stroke="white" strokeDasharray="3 3"/>
-        <polyline points={d.line} fill="none" stroke="#84d2ff" strokeWidth="2.5"/>
+        <polyline points={d.line} fill="none" stroke="#dfe0e2" strokeWidth="2.5"/>
       </svg>
       <div className="chart-axis"><span>{time(d.start)}</span><span>Moment {time(p.gameClockSecond)}</span><span>{time(d.end)}</span></div></>}
       <h3>Win chance before / after</h3>

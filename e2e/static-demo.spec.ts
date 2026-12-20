@@ -34,8 +34,8 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   await expect(page.getByRole('heading',{name:'Blue Demo · 4 games'})).toBeVisible();
   await expect(page.getByLabel('Fearless Draft')).toContainText('champions are locked');
   // The AI prep pack is shown only after its fact check passes against the numbers on the page.
-  await expect(page.locator('.prep-pack')).toContainText('Ban plan');
-  await expect(page.locator('.prep-check')).toContainText('Nothing unmeasured');
+  await expect(page.locator('.prep-pack')).toContainText('Ban');
+  await expect(page.locator('.prep-check')).toContainText('Fact-checked');
   await button('Game review').click();
   await expect(page.locator('button.moment-row')).toHaveCount(10);
   await expect(page.locator('#series')).toHaveValue('101');
@@ -44,7 +44,7 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   await expect(page.getByRole('heading',{name:'2 wins / 2 losses'})).toBeVisible();
   await button('Scouting').click();
   await expect(page.getByRole('heading',{name:'Blue Demo · 4 games'})).toBeVisible();
-  await expect(page.getByRole('group',{name:'Sample and record'})).toContainText('16.9 – 16.10');
+  await expect(page.locator('.scout-head .kicker')).toContainText('16.9 – 16.10');
   await expect(page.getByRole('table',{name:'Role comfort'})).toContainText('Starfall');
   await expect(page.locator('.clip-list button')).toHaveCount(5);
   await page.locator('.pool-more summary').first().click();

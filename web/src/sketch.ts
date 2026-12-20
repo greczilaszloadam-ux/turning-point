@@ -1,7 +1,7 @@
 /** TD-96b: drawing on the paused video. Coordinates are 0..1 of the player box, so drawings survive resizing. */
 export type Pt = [number, number];
 export interface Stroke { kind: 'free' | 'arrow'; color: string; points: Pt[] }
-export const COLORS = ['#ffd36b', '#7ac8ff', '#ff7a6b', '#ffffff'] as const;
+export const COLORS = ['#ffd36b', '#dfe0e2', '#ff7a6b', '#ffffff'] as const;
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 export const sketchKey = (seriesId: string, gameNumber: number, second: number) => `tp-sketch:${seriesId}:${gameNumber}:${Math.round(second)}`;

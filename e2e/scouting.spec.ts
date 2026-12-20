@@ -31,7 +31,7 @@ test('champions follow opponent selection and the game header follows the curren
 test('draft tendencies follow the selected opponent and map side',async({page})=>{
   await page.getByRole('button',{name:'Scouting',exact:true}).click();
   const trends=page.getByRole('group',{name:'Sample and record'});
-  await expect(trends).toContainText('3 series · 4 games');
+  await expect(page.locator('.scout-head .kicker')).toContainText('3 series · 4 games');
   await expect(page.getByRole('list',{name:'Red side'})).toContainText('Starfall');
   await expect(page.getByRole('list',{name:'Blue side'})).toContainText('Emberlyn');
   await page.locator('.pool-more summary').first().click();
@@ -106,7 +106,7 @@ test('downloads the selected opponent as a printable brief',async({page})=>{
 
 test('recent-series and patch filters narrow the scouting sample',async({page})=>{
   await page.getByRole('button',{name:'Scouting',exact:true}).click();
-  const strip=page.getByRole('group',{name:'Sample and record'});
+  const strip=page.locator('.scout-head .kicker');
   await expect(strip).toContainText('3 series · 4 games');
   await page.getByLabel('Recent series').selectOption('1');
   await expect(strip).toContainText('1 series ·');
@@ -114,6 +114,6 @@ test('recent-series and patch filters narrow the scouting sample',async({page})=
   const patch=page.getByLabel('Patch');
   const first=await patch.locator('option').nth(1).getAttribute('value');
   await patch.selectOption(first!);
-  await expect(strip.getByText('Patch range')).toContainText(first!);
+  await expect(strip).toContainText('Patch '+first!);
   await expect(strip).not.toContainText('4 games');
 });

@@ -35,8 +35,8 @@ export function Replay({game,points,teams,exit,onSeek}:Props){
         <span style={{width:chance*100+'%'}}/><span style={{width:(1-chance)*100+'%'}}/></div>
       <div className="replay-legend"><span>{name(a)} {Math.round(chance*100)}%</span><span>Model estimate from the game state so far</span><span>{name(b)} {Math.round((1-chance)*100)}%</span></div></>}
       <svg viewBox="0 0 300 80" role="img" aria-label="Gold difference so far">
-        <path d="M0 40H300" stroke="#64788a" strokeDasharray="3 4"/>
-        <polyline points={f.path} fill="none" stroke="#84d2ff" strokeWidth="2"/>
+        <path d="M0 40H300" stroke="#71757d" strokeDasharray="3 4"/>
+        <polyline points={f.path} fill="none" stroke="#dfe0e2" strokeWidth="2"/>
         {f.revealed.map((m,i)=><circle key={i} cx={m.gameClockSecond/Math.max(1,end)*300} cy="40" r="3" fill="#ffd36b"/>)}
       </svg>
       <input type="range" min={0} max={end} step={1} value={Math.floor(second)} aria-label="Game time"

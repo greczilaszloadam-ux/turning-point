@@ -7,7 +7,7 @@ import {clipLabel,opponent,percentage,reviewPath,signedGold,type ScoutSummary} f
 
 /* Two data colours, validated for colour-blind separation and contrast on white:
    blue = picks, leads and wins for the scouted team; rust = bans, deficits and losses. */
-const BLUE='#2a64a8',RUST='#c0642f',TRACK='#e7e5e1',INK='#1b1b1b',MUTED='#6b6862';
+const BLUE='#5b93d6',RUST='#c0642f',TRACK='#e7e5e1',INK='#1b1b1b',MUTED='#6b6862';
 
 const css=`
 @page{size:A4;margin:12mm}

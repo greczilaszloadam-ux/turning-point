@@ -1,8 +1,8 @@
 .player-frame{position:relative}
 .sketch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .sketch.drawing{pointer-events:auto;touch-action:none;cursor:crosshair;outline:2px dashed #ffd36b;outline-offset:-2px}
-.sketch-tools{position:absolute;left:8px;top:8px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:calc(100% - 16px);padding:4px;border-radius:10px;background:#061321cc}
-.sketch-tools button{min-height:44px;min-width:44px;border:1px solid #476789;background:#163653;color:#e8f6ff;border-radius:8px;padding:8px 12px;cursor:pointer}
-.sketch-tools button[aria-pressed=true]{outline:2px solid #7ac8ff}
+.sketch-tools{position:absolute;left:8px;top:8px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:calc(100% - 16px);padding:4px;border-radius:10px;background:#141516cc}
+.sketch-tools button{min-height:44px;min-width:44px;border:1px solid #63666d;background:#323437;color:#dfe0e2;border-radius:8px;padding:8px 12px;cursor:pointer}
+.sketch-tools button[aria-pressed=true]{outline:2px solid #dfe0e2}
 .sketch-tools .swatch{padding:0;width:44px}
-.sketch-tools small{color:#bbd2e8;padding:0 6px}
+.sketch-tools small{color:#cfd1d4;padding:0 6px}

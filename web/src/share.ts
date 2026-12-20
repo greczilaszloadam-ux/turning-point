@@ -24,15 +24,15 @@ const heading=(s:Sheet)=>'Series '+s.seriesId+' · Game '+s.game.gameNumber+' ·
 export function printDocument(title:string,css:string,body:string){
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><style>
-body{max-width:740px;margin:auto;padding:2rem;color:#142d44;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+body{max-width:740px;margin:auto;padding:2rem;color:#2a2c2f;font:16px/1.5 system-ui;overflow-wrap:anywhere}
 @media print{body{padding:0;font-size:10pt}.hint{display:none}}
 ${css}
 </style><body><p class="hint">Use Print → Save as PDF. Keep licensed game data local.</p>${body}</body></html>`;
 }
 export function htmlReview(sheets:Sheet[]){
   return printDocument('Turning Point review',`
-h1,h2{line-height:1.2}h3{margin:0;color:#155477}article{padding:1rem 0;border-top:2px solid #a9c5db}
-aside{background:#edf5fa;padding:1rem;white-space:pre-wrap}a{color:#143f98}section{margin:2rem 0}
+h1,h2{line-height:1.2}h3{margin:0;color:#424449}article{padding:1rem 0;border-top:2px solid #bfc1c5}
+aside{background:#dfe0e2;padding:1rem;white-space:pre-wrap}a{color:#505358}section{margin:2rem 0}
 @media print{article{break-inside:avoid}section+section{break-before:page}a:after{content:" " attr(href)}}
 `,'<h1>Turning Point · Review</h1>'+
   sheets.map(s=>'<section><h2>'+esc(heading(s))+'</h2>'+rows(s).map(r=>

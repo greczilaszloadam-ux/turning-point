@@ -1,11 +1,11 @@
 /* Type scales for normal and enlarged text. Keep chromatic fills off text labels. */
 .app-shell{--title:24px;--heading:18px;--body:15px;--row:14px;--small:12px;
-  --fg:#f9fafb;--muted:#bad0e6;--line:#769abc;color:var(--fg);font-size:var(--body)}
+  --fg:#fafafa;--muted:#cecfd2;--line:#94979e;color:var(--fg);font-size:var(--body)}
 .app-shell.larger{--title:28px;--heading:22px;--body:18px;--row:16px;--small:14px}
 .app-shell :is(button,input,select,textarea,summary){font-size:var(--row)}
 .app-shell :is(button,select,input,summary,.video-card a,.film a){min-height:44px;min-width:44px;touch-action:manipulation}
 .app-shell :is(button,select,summary,a,textarea,input):focus-visible{outline:3px solid #ffe192;outline-offset:2px}
-.app-shell :is(button:disabled,.moment-row:disabled){opacity:1;color:#acc3d8;background:#182c40;border-style:dashed;cursor:not-allowed}
+.app-shell :is(button:disabled,.moment-row:disabled){opacity:1;color:#bfc1c5;background:#2a2c2f;border-style:dashed;cursor:not-allowed}
 .app-shell :is(input,textarea)::placeholder{opacity:1;color:var(--muted)}
 .app-shell :is(select,input,textarea,.review textarea){color:var(--fg);border-color:var(--line);font-size:var(--body)}
 .app-shell h1{font-size:var(--title)}
@@ -15,13 +15,18 @@
 .app-shell :is(.eyebrow,.pill,.top-meta,.chart-axis,.chart-legend,.moments-foot,.series-note,.moment-meta,.moment-meta b,.moment-time,.map-key small,footer,.game-tabs button span,.review small,.review-status,.sync-box small,.sync-state,.comparison,.explanation summary span,.evidence-body small,.evidence-body .chart-axis){
   font-size:var(--small);line-height:1.45;color:var(--muted)}
 .app-shell :is(.app-nav button,.game-tabs button,.ordering button,.video-card a,.map-key span,.jump,.explanation summary,.insights summary){color:var(--fg)}
-.app-shell :is(.app-nav button,.game-tabs button,.ordering button)[aria-pressed=true],.app-shell .game-tabs button.active{background:#234565;color:#fff;box-shadow:inset 0 -3px #8acbff}
+.app-shell :is(.ordering button)[aria-pressed=true],.app-shell .game-tabs button.active{background:#404247;color:#fff;box-shadow:inset 0 -3px #dfe0e2}
+.app-shell .app-nav button{background:transparent;border:0;border-radius:0;color:#9b9ea4;padding:9px 4px;margin:0 10px}
+.app-shell .app-nav button:hover{color:#ededee}
+.app-shell .app-nav button[aria-pressed=true]{background:transparent;color:#ededee;box-shadow:inset 0 -2px #ededee}
+.app-shell .topbar{border-bottom-color:#25272b}
+.app-shell .brand-mark{background:transparent;border-color:#3a3c41;border-radius:8px}
 .app-shell :is(.app-nav,.ordering,.sync-control,.guide-actions,.game-tabs,.review-nav){gap:8px}
 .app-shell .app-nav{margin-left:12px}
 .app-shell .topbar{height:auto;min-height:92px;flex-wrap:wrap;gap:12px;padding:14px 0}
 .app-shell .top-meta{letter-spacing:0;max-width:210px}
-.size-button,.help-button,.detail-tabs button,.detail-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#f9fafb;background:#102944;cursor:pointer;border:1px solid #779cbc;border-radius:8px;padding:8px 12px}
-.size-button[aria-pressed=true],.detail-tabs button[aria-pressed=true]{color:#091624;background:#a6d9ff}
+.size-button,.help-button,.detail-tabs button,.detail-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#fafafa;background:#282a2d;cursor:pointer;border:1px solid #94989f;border-radius:8px;padding:8px 12px}
+.size-button[aria-pressed=true],.detail-tabs button[aria-pressed=true]{color:#171819;background:#dfe0e2}
 .app-shell .toolbar{gap:12px}
 .app-shell .toolbar select{max-width:100%;padding-right:10px}
 .app-shell .game-tabs{overflow-x:auto;padding:3px}
@@ -30,23 +35,23 @@
 .app-shell .evidence button{margin:8px 0}
 .app-shell .moment-row{border:1px solid transparent;border-radius:9px;align-items:start;padding:12px 8px;gap:12px}
 .app-shell .moment-list{padding:4px 6px;max-height:840px}
-.app-shell .moment-list article{margin-bottom:10px;border-bottom:1px solid #35516c}
+.app-shell .moment-list article{margin-bottom:10px;border-bottom:1px solid #4b4e53}
 .app-shell .moment-title,.map-key span{display:inline-flex;align-items:center;gap:8px}
 .moment-title{text-transform:capitalize}
 .app-shell .moment-reason{line-height:1.48}
-.app-shell .moment-row[aria-pressed=true]{border-color:#95d1ff}
+.app-shell .moment-row[aria-pressed=true]{border-color:#dfe0e2}
 .app-shell .explanation{margin:8px 8px 12px}
 .app-shell .explanation summary,.app-shell .insights summary{padding:12px 0;line-height:1.4}
 .app-shell .explanation summary span{padding:0 0 0 6px}
-.app-shell .guide,.app-shell .film{color:#f9fafb}
+.app-shell .guide,.app-shell .film{color:#fafafa}
 .app-shell .review-nav{flex-wrap:wrap}
 .app-shell .chart-legend{margin:5px 0}
 .app-shell .plot{position:relative;margin:8px 0}
 .plot>svg{display:block;position:absolute;inset:0;max-width:100%}
-.plot .zero-line{stroke:#829cb7}
-.plot .gold-line{stroke:#a7d8ff;stroke-width:2.5}
+.plot .zero-line{stroke:#989ba1}
+.plot .gold-line{stroke:#dfe0e2;stroke-width:2.5}
 .app-shell .plot-mark{position:absolute;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;width:44px;height:44px;border-radius:50%;border:0}
-.symbol-badge{width:26px;height:26px;display:inline-grid;place-items:center;flex-shrink:0;position:relative;color:white;border:1px solid #f9fafb;border-radius:8px}
+.symbol-badge{width:26px;height:26px;display:inline-grid;place-items:center;flex-shrink:0;position:relative;color:white;border:1px solid #fafafa;border-radius:8px}
 .symbol-badge .reversal{position:absolute;right:-6px;bottom:-5px;padding:1px;border-radius:50%;background:#15803d;outline:1px solid #fff}
 .plot-mark .symbol-badge{width:30px;height:30px;box-shadow:0 2px 6px #0007;border-radius:50%}
 .plot-mark:hover .symbol-badge,.plot-mark[aria-pressed=true] .symbol-badge{outline:3px solid #ffe192;outline-offset:2px}
@@ -54,7 +59,7 @@
 .focus-pane:empty{display:none}
 .focus-evidence{padding:18px}
 .detail-tabs{display:none}
-.detail-link{width:100%;margin:8px 0 12px;color:#d4ebff;border-color:#587897}
+.detail-link{width:100%;margin:8px 0 12px;color:#dfe0e2;border-color:#72767d}
 .app-shell .map-key{gap:10px}
 .app-shell .matrix>div{overflow-x:auto}
 .app-shell .matrix th,.app-shell .matrix td{white-space:nowrap}
@@ -127,6 +132,6 @@
   .app-shell .app-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(forced-colors:active){.symbol-badge,.plot-mark{border:2px solid ButtonText}}
-.share{margin-top:16px;border-top:1px solid #52799a}
+.share{margin-top:16px;border-top:1px solid #70747c}
 .share summary{cursor:pointer;padding:12px 0}
 .share button{width:100%;margin-bottom:8px}

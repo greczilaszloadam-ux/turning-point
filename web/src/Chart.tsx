@@ -43,7 +43,7 @@ export function Chart({inspect,game,moments,teams,selected,onPick}:Props){
         <path className="gold-line" d={line}/>
         {inspect!=null&&<path d={'M'+(24+inspect*(width-48)/Math.max(1,game.durationSeconds,points.at(-1)!.second))+' 0 V'+height} stroke="#ffdf8a" strokeDasharray="5 3" strokeWidth="2"/>}
         {anchors.map((a,i)=><g key={i}>
-          <line x1={a.x} y1={a.y} x2={slots[i].x} y2={slots[i].y} stroke="#e0edf8" strokeWidth="1.5"/>
+          <line x1={a.x} y1={a.y} x2={slots[i].x} y2={slots[i].y} stroke="#dfe0e2" strokeWidth="1.5"/>
           <circle cx={a.x} cy={a.y} r="3" fill="white"/>
         </g>)}
       </svg>

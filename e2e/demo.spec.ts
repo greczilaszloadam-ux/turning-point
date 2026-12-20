@@ -40,7 +40,7 @@ test.describe('synthetic demo smoke test', () => {
     await expect(first).toHaveAttribute('aria-pressed', 'true');
     const team = page.getByLabel('Scout team');
     await expect(team).toHaveValue('Blue Demo');
-    await expect(page.getByRole('heading',{name:'Highest presence'})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Draft',exact:true})).toBeVisible();
     const dragon = page.getByRole('article').filter({has: page.getByRole('heading', {name: 'First Dragon'})});
     await expect(dragon).toContainText('4 of 4');
     await team.selectOption('Red Demo');

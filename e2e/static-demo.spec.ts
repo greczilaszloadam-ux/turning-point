@@ -32,6 +32,7 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   // Skipping the tour lands judges on Scouting.
   await expect(button('Scouting')).toHaveAttribute('aria-pressed','true');
   await expect(page.getByRole('heading',{name:'Blue Demo · 4 games'})).toBeVisible();
+  await expect(page.getByLabel('Fearless Draft')).toContainText('champions are locked');
   await button('Game review').click();
   await expect(page.locator('button.moment-row')).toHaveCount(10);
   await expect(page.locator('#series')).toHaveValue('101');

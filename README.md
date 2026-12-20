@@ -1,5 +1,9 @@
 # Turning Point
 
+![From an opponent's scouting page to the exact turning point and the rule behind it (synthetic demo data)](docs/img/scouting-to-moment.gif)
+
+*Scouting → one click on a ranked clip → the game review opens at that second and explains why it ranked. Fictional demo data; with real matches the same click also jumps the YouTube broadcast to that second.*
+
 ## For judges
 
 **Try it in a browser.** Open the hosted demo: https://greczilaszloadam-ux.github.io/turning-point/ Click **Skip tour**: the app opens on **Scouting**. With **Blue Demo** selected, expand **First Dragon** under **Macro profile** and click **08:10**. The game review opens at that capture. Select a nearby turning point to see why it ranked. All four games are fictional. Notes and tags stay in your browser.
@@ -23,6 +27,7 @@ Blue Demo banned Sunforge in all four games and opened with Starfall twice. Clic
 
 **Scout**
 * **Scouting view (opens first):** an opponent's highest-presence champions (picks and bans), comfort picks by role, first picks per side, blue and red side win rates, gold difference at 10/15/20 minutes, first objectives, habits with "X of Y games" counts and the highest-impact plays to review.
+* **Fearless Draft band:** one line listing every champion already played by either team in the opponent's latest series, so you can see what is locked for the next game.
 * **Printable scouting report:** one page (A4 or Letter) for draft prep, saved from the browser as PDF.
 * **Search and compare:** search across games and compare two games on one gold-difference scale with 10/15/20/25-minute checkpoints.
 

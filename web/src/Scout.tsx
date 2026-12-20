@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import type {ScoutGame} from '../../src/scout.js';
-import {clipLabel,filterGames,filterLabel,opponent,percentage,reviewPath,scout,signedGold,teamPatches,type Jump} from './scouting.js';
+import {clipLabel,fearless,fearlessLine,filterGames,filterLabel,opponent,percentage,reviewPath,scout,signedGold,teamPatches,type Jump} from './scouting.js';
 import type {Vod} from './model.js';
 import {clock,type Anchors} from './playlist.js';
 import {htmlScouting} from './scoutReport.js';
@@ -65,6 +65,7 @@ export function Scout({games,vods,anchors,pick}:Props){
         <strong>{percentage(wins,total)}</strong>
       </div>)}
     </div>
+    {(()=>{const line=fearlessLine(fearless(scoped,team));return line&&<p className="fearless-band" aria-label="Fearless Draft">{line}</p>})()}
     {s.small&&<p role="status">Small sample · Fewer than 8 games. Check the examples before drawing conclusions.</p>}
 
     <section aria-labelledby="trends-heading">

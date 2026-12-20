@@ -23,4 +23,13 @@ Claude selected **Tests (vitest)** in WebStorm and ran it at 21:47:55 local time
 
 ![WebStorm Run panel showing the five test files and fifteen passing tests](img/webstorm-tests-20261218-215145607.png)
 
-No Junie use was recorded.
+## 2026-12-20 · JetBrains Air and Junie
+
+WebStorm 2026.3.2 ships JetBrains Air (the **New Session** button in the top bar and the **Agents** tab). We added two agents there:
+
+- **Codex** as an ACP agent, signed in with the developer's ChatGPT account.
+- **Junie** (Junie Lite, signed in with the developer's JetBrains account).
+
+Junie received one scoped task: write edge-case tests for the Scouting filters without touching source files. It wrote [web/test/scout-filter-edges.test.ts](../web/test/scout-filter-edges.test.ts) with five tests (team with no games, `lastSeries` larger than the number of series, a patch the team never played, two series on the same date, an empty filter label). We reviewed the file, ran the suite (141 Vitest tests passing at that commit) and committed it unchanged. A second Junie session opened in Air found the task already done and changed nothing. The rules Junie follows in this project are in [.junie/guidelines.md](../.junie/guidelines.md); [AI_WORKFLOW.md](AI_WORKFLOW.md) describes the whole agent workflow.
+
+The shared run configurations live in [.run/](../.run/), the project-level format WebStorm reads, so there is no `.idea/` folder in the repository. Seven are committed: Tests (vitest), Typecheck, Dashboard (vite dev), Batch Cloud9 Kia, Build what-if corpus, Train win probability and Weekly summary Cloud9 Kia.

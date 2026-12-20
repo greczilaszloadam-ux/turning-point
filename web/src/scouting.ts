@@ -197,3 +197,24 @@ export function teamPatches(games:ScoutGame[],team:string){
     .sort((a,b)=>b.localeCompare(a,'en',{numeric:true}));
 }
 
+
+/**
+ * Fearless Draft: a champion used in one game of a series cannot be picked again in that series.
+ * For the team's latest series, list every champion either team has already played.
+ */
+export function fearless(games:ScoutGame[],team:string){
+  const group=games.filter(g=>g.teams.includes(team));
+  if(!group.length)return null;
+  const latest=[...group].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const series=group.filter(g=>g.seriesId===latest.seriesId).sort((a,b)=>a.gameNumber-b.gameNumber);
+  const used=new Set<string>();
+  for(const g of series)for(const t of g.teams)for(const name of lineup(g,t))used.add(name);
+  return {seriesId:latest.seriesId,opponent:opponent(latest,team),date:latest.date.slice(0,10),
+    games:series.length,used:[...used].sort((a,b)=>a.localeCompare(b))};
+}
+export function fearlessLine(f:ReturnType<typeof fearless>){
+  if(!f)return '';
+  if(!f.used.length)return 'Fearless Draft: no recorded picks in the latest series vs '+f.opponent+'.';
+  return 'Fearless Draft: after '+f.games+(f.games===1?' game':' games')+' vs '+f.opponent+' ('+f.date+'), '+
+    f.used.length+' champions are locked for the rest of that series: '+f.used.join(', ')+'.';
+}

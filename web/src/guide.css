@@ -1,4 +1,4 @@
-.guide{background:linear-gradient(145deg,#163452,#0c1a2c);color:#f9fafb;width:min(470px,92vw);border:1px solid #406a92;border-radius:16px;padding:26px;box-shadow:0 20px 60px #01081199}
+.guide{background:#0f2236;color:#f9fafb;width:min(470px,92vw);border:1px solid #406a92;border-radius:16px;padding:26px;box-shadow:0 20px 60px #01081199}
 .guide::backdrop{background:#010a16bf;backdrop-filter:blur(3px)}
 .guide h2{font:600 26px 'Space Grotesk',sans-serif;margin:12px 0}
 .guide p{color:#c3d7e8;line-height:1.55}

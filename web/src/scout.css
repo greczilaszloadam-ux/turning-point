@@ -65,17 +65,58 @@
 .clip-list b{text-align:right;font-variant-numeric:tabular-nums}
 .clip-list small{color:var(--muted);min-width:50px;text-align:center}
 @media(max-width:820px){.clip-list button{grid-template-columns:1fr auto}.clip-list strong{text-align:right}}
-.fearless-band{margin:.5rem 0;padding:.5rem .75rem;border-left:4px solid #7c5cff;background:rgba(124,92,255,.08);border-radius:4px}
-.prep-pack{margin:1rem 0 1.5rem;padding:1.25rem 1.4rem;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.03)}
-.prep-head{display:grid;grid-template-columns:1fr minmax(180px,260px);gap:1rem;align-items:end;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:.8rem}
-.prep-pack .prep-head h2{margin:.3rem 0 0;font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:1.45rem;line-height:1.3}
-.prep-check,.prep-foot{font-size:.8rem;opacity:.75;margin:0}
-.prep-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem 2rem;margin-top:.6rem}
-.prep-grid h3{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin:.8rem 0 .3rem}
-.prep-grid ul,.prep-grid ol{margin:0;padding-left:1.1rem}.prep-grid li{margin:.3rem 0;line-height:1.45}
-.prep-practice{grid-column:1/-1}
-.prep-film li span{display:block;opacity:.85}
-.prep-film button{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-weight:600}
-.prep-foot{margin-top:1rem}
-.prep-stale{opacity:.8;font-size:.85rem}
-@media (max-width:760px){.prep-head,.prep-grid{grid-template-columns:1fr}}
+
+/* Editorial layer for Scouting: flat surfaces, serif headings, two data colours (validated on #0c1b2b). */
+.app-shell .scout-page{--ink-blue:#5b93d6;--ink-rust:#d27a4b;--rule:#24384d;--soft:#9fb1c3}
+.app-shell .scout-page .card{background:#0c1b2b;box-shadow:none;border-radius:6px;border-color:var(--rule)}
+.app-shell .scout-page h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:0}
+.app-shell .scout-page>section>h2,.app-shell .scout-page>h2{font-size:1.55rem;border-top:1px solid var(--rule);padding-top:.7rem;margin:2.2rem 0 .8rem}
+.app-shell .scout-page .filters h2{font-size:2.1rem;margin:.2rem 0 0}
+.app-shell .scout-page .eyebrow{font:500 11px "DM Sans",system-ui,sans-serif;letter-spacing:.12em;color:var(--soft)}
+.app-shell .scout-page .card h3{font:600 11px "DM Sans",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.app-shell .scout-page :is(th,td){border-bottom-color:var(--rule)}
+.app-shell .scout-page thead{color:var(--soft);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.app-shell .scout-page thead th{font-weight:500}
+.app-shell .scout-page .scout-export{background:transparent;color:#e8f0f8;border:1px solid #8fa6bd;border-radius:4px}
+.app-shell .scout-page .scout-export:hover{background:#e8f0f8;color:#0c1b2b}
+.app-shell .scout-page .brief-strip>div{border-left:1px solid var(--rule)}
+.app-shell .scout-page .brief-strip .rate-blue{border-color:var(--ink-blue)}.brief-strip .rate-red{border-color:var(--ink-rust)}
+.app-shell .scout-page .brief-strip strong{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.6rem}
+.app-shell .scout-page .scout-habits{background:none;border-left:1px solid var(--rule)}
+.app-shell .scout-page .scout-habits li::marker{color:var(--soft)}
+.app-shell .scout-page .mini-bar{display:inline-flex;gap:2px;width:64px;height:6px;margin-right:10px;vertical-align:middle;background:#1c2e42;border-radius:3px;overflow:hidden}
+.app-shell .scout-page .mini-bar i{display:block;height:100%}.mini-bar .p{background:var(--ink-blue)}.mini-bar .b{background:var(--ink-rust)}
+.app-shell .scout-page .fearless-band{margin:1rem 0;padding:.7rem 0 .7rem 1rem;border-left:2px solid #e8f0f8;color:#d6e0ea;line-height:1.55}
+
+/* The prep pack reads like the printed brief: paper, ink, serif headline, ruled columns. */
+.app-shell .scout-page .prep-pack{margin:1.4rem 0 1.8rem;padding:30px 34px 24px;background:#f6f4ef;color:#1b1b1b;border-radius:4px;font-size:15px;line-height:1.55}
+.app-shell .scout-page .prep-pack .eyebrow{color:#6b6862;font:500 11px "DM Sans",system-ui,sans-serif;letter-spacing:.12em}
+.app-shell .scout-page .prep-head{display:grid;grid-template-columns:1fr 230px;gap:28px;align-items:end;border-bottom:1px solid #1b1b1b;padding-bottom:16px}
+.app-shell .scout-page .prep-pack .prep-head h2{font:400 27px/1.28 Georgia,"Times New Roman",serif;color:#1b1b1b;margin:8px 0 0;border:0;padding:0}
+.app-shell .scout-page .prep-check{margin:0;font-size:12px;color:#6b6862;border-left:1px solid #cfccc6;padding-left:12px}
+.app-shell .scout-page .prep-check b{display:block;color:#1b1b1b;font-weight:600;font-size:13px;margin-bottom:2px}
+.app-shell .scout-page .prep-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+.app-shell .scout-page .prep-grid>div{padding-top:14px;border-bottom:1px solid #e2dfd9;padding-bottom:14px}
+.app-shell .scout-page .prep-pack h3{font:600 11px "DM Sans",system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#6b6862;margin:0 0 8px}
+.app-shell .scout-page .prep-pack ul,.app-shell .scout-page .prep-pack ol{margin:0;padding-left:18px}
+.app-shell .scout-page .prep-pack li{margin:6px 0}
+.app-shell .scout-page .prep-pack li::marker{color:#8a857c}
+.app-shell .scout-page .prep-bans{list-style:none;padding:0!important;counter-reset:ban}
+.app-shell .scout-page .prep-bans li{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;counter-increment:ban}
+.app-shell .scout-page .prep-bans li::before{content:counter(ban);font:400 22px/1 Georgia,serif;color:#2a64a8;grid-row:span 2}
+.app-shell .scout-page .prep-bans strong{font-weight:600}
+.app-shell .scout-page .prep-note{font-size:13px;color:#4c4943;margin:10px 0 0}
+.app-shell .scout-page .prep-film{list-style:none;padding:0!important}
+.app-shell .scout-page .prep-film li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline}
+.app-shell .scout-page .prep-film button{grid-row:span 2;background:none;border:0;padding:0;cursor:pointer;font:600 14px "DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#2a64a8;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.app-shell .scout-page .prep-film small{color:#6b6862;font-size:12px}
+.app-shell .scout-page .prep-practice{grid-column:1/-1;border-bottom:0!important}
+.app-shell .scout-page .prep-foot{margin:6px 0 0;font-size:12px;color:#6b6862;border-top:1px solid #1b1b1b;padding-top:10px}
+.app-shell .scout-page .prep-stale{opacity:.8;font-size:.85rem}
+@media (max-width:760px){.app-shell .scout-page .prep-pack{padding:22px 18px}.app-shell .scout-page .prep-head, .app-shell .scout-page .prep-grid{grid-template-columns:1fr}.app-shell .scout-page .prep-check{border:0;padding:0}}
+.app-shell .scout-page .prep-pack :is(p,li,span,small){color:inherit}
+.app-shell .scout-page .prep-pack .prep-check,.app-shell .scout-page .prep-pack .prep-foot,.app-shell .scout-page .prep-pack .prep-film small{color:#6b6862;font-size:12.5px;line-height:1.5}
+.app-shell .scout-page .prep-pack .prep-note{color:#4c4943;font-size:13.5px;margin:10px 0 0}
+.app-shell .scout-page .prep-pack p{margin-bottom:0}
+.app-shell .scout-page .prep-pack .eyebrow{color:#6b6862}
+.app-shell .scout-page .clip-list b{color:#d6e0ea;font-weight:500}

@@ -12,18 +12,18 @@ export function PrepPack({brief,evidence,known,clips,open}:Props){
   const {figures,names,times}=check.checked;
   return <section className="prep-pack" aria-labelledby="prep-heading">
     <div className="prep-head">
-      <div><div className="eyebrow">PREP PACK · WRITTEN BY AN AI AGENT</div>
+      <div><div className="eyebrow">PREP PACK · {brief.team.toUpperCase()} · WRITTEN BY AN AI AGENT</div>
         <h2 id="prep-heading">{brief.headline}</h2></div>
-      <p className="prep-check">Checked against this page: {figures} figures, {names} champions, {times} game clocks. Nothing unmeasured.</p>
+      <p className="prep-check"><b>Fact-checked</b>{figures} figures, {names} champions and {times} game clocks match the data on this page. Nothing unmeasured.</p>
     </div>
     <div className="prep-grid">
       <div><h3>How they win</h3><ul>{brief.howTheyWin.map(t=><li key={t}>{t}</li>)}</ul></div>
       <div><h3>How they lose</h3><ul>{brief.howTheyLose.map(t=><li key={t}>{t}</li>)}</ul></div>
-      <div><h3>Ban plan</h3><ol>{brief.draft.bans.map(b=><li key={b.champion}><strong>{b.champion}</strong> · {b.why}</li>)}</ol><p>{brief.draft.note}</p></div>
+      <div><h3>Ban plan</h3><ol className="prep-bans">{brief.draft.bans.map(b=><li key={b.champion}><strong>{b.champion}</strong><span>{b.why}</span></li>)}</ol><p className="prep-note">{brief.draft.note}</p></div>
       <div><h3>Film to watch</h3><ol className="prep-film">{brief.film.map(f=>{const c=clips[f.clip];return <li key={f.clip}>
-        {c&&<button onClick={()=>open(c)}>{evidence.clips[f.clip].game} · {evidence.clips[f.clip].clock}</button>}<span>{f.watchFor}</span></li>})}</ol></div>
+        {c&&<button onClick={()=>open(c)} aria-label={'Review '+evidence.clips[f.clip].game+' at '+evidence.clips[f.clip].clock}>{evidence.clips[f.clip].clock}</button>}<small>{evidence.clips[f.clip].game}</small><span>{f.watchFor}</span></li>})}</ol></div>
       <div className="prep-practice"><h3>This week in practice</h3><ol>{brief.practice.map(t=><li key={t}>{t}</li>)}</ol></div>
     </div>
-    <p className="prep-foot">{brief.generatedBy} · {brief.generatedAt}. Based on {brief.sample}. The app measures; the agent only interprets, and a fact check rejects any figure, champion or clock that is not in the data.</p>
+    <p className="prep-foot">Based on {brief.sample}. The app measures and the agent interprets: {brief.generatedBy}, {brief.generatedAt}. A pack with any figure, champion or clock not found in the data is rejected.</p>
   </section>;
 }

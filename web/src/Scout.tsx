@@ -85,7 +85,7 @@ export function Scout({games,vods,anchors,pick}:Props){
         <section className="card"><h3>Highest presence</h3>
           <table aria-label="Champion presence"><thead><tr><th>Champion</th><th>Picks</th><th>Bans</th><th>Share</th></tr></thead>
           <tbody>{s.presence.slice(0,5).map(c=><tr key={c.name}>
-            <th scope="row">{championButton(c.name)}</th><td>{c.picks}</td><td>{c.bans}</td><td>{percentage(c.count,count)}</td>
+            <th scope="row">{championButton(c.name)}</th><td>{c.picks}</td><td>{c.bans}</td><td><span className="mini-bar" aria-hidden="true"><i className="p" style={{width:(count?c.picks/count*100:0)+'%'}}/><i className="b" style={{width:(count?c.bans/count*100:0)+'%'}}/></span>{percentage(c.count,count)}</td>
           </tr>)}</tbody></table>
           <p>Picked or banned by {team}. Select a pick for game reviews.</p>
         </section>

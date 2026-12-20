@@ -44,6 +44,11 @@ export async function loadSeries(path:string,drafts?:DraftIndex):Promise<SeriesT
         }
       }
       const sg=states.find(x=>x?.id===currentGameId)??states.at(-1);
+      if(drafts&&sg?.id){
+        for(const team of sg.teams??[]){
+          if(team?.id&&team.players?.length)drafts.roles.observe(sg.id,team.id,team.players);
+        }
+      }
       const id=sg?.id??currentGameId;
       if(sg?.id && typeof sg.clock?.currentSeconds==='number'){
         // Some feeds send one bogus clock value (e.g. 752154 s) at the end of a game: ignore forward jumps over 10 minutes.

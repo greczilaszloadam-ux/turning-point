@@ -2,6 +2,8 @@ import {camps,type ScoutGame} from '../../src/scout.js';
 import {phases,MIN_GAMES,label} from '../../src/patterns.js';
 import {toVodSecond} from '../../src/vod-sync.js';
 import {matchingVod,type Vod} from './model.js';
+import {roles} from '../../src/roles.js';
+import {anchorKey,type Anchors} from './playlist.js';
 
 export type Jump={game:{seriesId:string;gameNumber:number};fact:{at:number;type:string}};
 export type Hit={game:ScoutGame;at:number;type:string};
@@ -37,10 +39,10 @@ function draftTrends(games:ScoutGame[],team:string){
     const wins=known.filter(g=>g.winner===team).length;
     return {side,wins,total:known.length,rate:known.length?Math.round(100*wins/known.length):null};
   });
-  const rank=(get:(g:ScoutGame)=>string[])=>{
+  const rank=(get:(g:ScoutGame)=>string[],sample=games)=>{
     const counts=new Map<string,number>();
     let total=0;
-    for(const g of games){
+    for(const g of sample){
       const names=new Set(get(g).map(name=>name.trim()).filter(Boolean));
       if(!names.size)continue;
       total++;
@@ -52,23 +54,64 @@ function draftTrends(games:ScoutGame[],team:string){
   };
   const bans=rank(g=>g.selections?.[team]?.bans??[]);
   const openings=rank(g=>[g.selections?.[team]?.firstPick??'']);
-  return {sides,bans,openings};
+  const bySide=sides.map(({side})=>({side,choices:rank(g=>[g.selections?.[team]?.firstPick??''],
+    games.filter(g=>g.sides?.[team]===side))}));
+  const comfort=roles.map(role=>({role,choices:rank(g=>{
+    const pick=g.rolePicks?.[team]?.[role];
+    return pick&&lineup(g,team).includes(pick)?[pick]:[];
+  })}));
+  return {sides,bans,openings,bySide,comfort};
 }
 
-export function broadcast({game:g,at}:Hit,vods:Vod[]){
+export function broadcast({game:g,at}:Hit,vods:Vod[],anchors:Anchors={}){
   const v=matchingVod(vods,g.seriesId,g.gameNumber);
-  if(!v?.youtubeUrl||v.gameStartVideoSecond==null)return;
+  const anchor=anchors[anchorKey(g.seriesId,g.gameNumber)]??v?.gameStartVideoSecond;
+  if(!v?.youtubeUrl||anchor==null||!Number.isFinite(anchor)||anchor<0)return;
   try{
     const u=new URL(v.youtubeUrl);
     if(u.protocol!=='https:'||!['youtu.be','www.youtube.com','youtube.com'].includes(u.hostname))return;
-    u.searchParams.set('t',String(Math.round(toVodSecond(at,v.gameStartVideoSecond,g.pauses))));
+    u.searchParams.set('t',String(Math.round(toVodSecond(at,anchor,g.pauses))));
     return u.href;
   }catch{return}
 }
-export function scout(games:ScoutGame[],team:string,vods:Vod[]){
+export function percentage(count:number,total:number){
+  return total?Math.round(count/total*100)+'%':'—';
+}
+export function signedGold(value:number|null){
+  return value===null?'—':(value>0?'+':'')+value.toLocaleString('en-US');
+}
+export function clipLabel({type,by}:{type:string;by:string}){
+  const play=type==='throw-comeback'?'comeback':label(type);
+  return play.charAt(0).toUpperCase()+play.slice(1)+' by '+by;
+}
+export function opponent(game:ScoutGame,team:string){
+  return game.teams.find(t=>t!==team)??'Unknown';
+}
+export function reviewPath(g:Pick<ScoutGame,'seriesId'|'gameNumber'>){
+  return '?'+new URLSearchParams({series:g.seriesId,game:String(g.gameNumber)});
+}
+
+function macroProfile(group:ScoutGame[],team:string){
+  const gold=[10,15,20].map((minute,i)=>{
+    const samples=group.flatMap(g=>g.macro?.[team]?.at[i]??[]).filter(Number.isFinite);
+    return {minute,total:samples.length,average:samples.length?Math.round(samples.reduce((a,b)=>a+b,0)/samples.length):null};
+  });
+  const results=group.filter(g=>g.teams.includes(g.winner)&&g.macro?.[team]);
+  function metric(name:string,eligible:ScoutGame[],won=true){
+    return {name,count:eligible.filter(g=>(g.winner===team)===won).length,total:eligible.length};
+  }
+  const at15=(g:ScoutGame)=>g.macro[team].at[1]??0;
+  const ahead=metric('Won when ahead at 15',results.filter(g=>at15(g)>0));
+  const behind=metric('Won when behind at 15',results.filter(g=>at15(g)<0));
+  const throws=metric('Lost after 3k lead',results.filter(g=>g.macro[team].led),false);
+  const rallies=metric('Won after 3k deficit',results.filter(g=>g.macro[team].trailed));
+  return {gold,ahead,behind,throws,rallies,results:[ahead,behind,throws,rallies]};
+}
+
+export function scout(games:ScoutGame[],team:string,vods:Vod[],anchors:Anchors={}){
   const group=games.filter(g=>g.teams.includes(team));
   function row(name:string,hits:Hit[],total:number){
-    const examples=hits.map(h=>({...h,url:broadcast(h,vods)})).sort((a,b)=>Number(!!b.url)-Number(!!a.url)).slice(0,3);
+    const examples=hits.map(h=>({...h,url:broadcast(h,vods,anchors)})).sort((a,b)=>Number(!!b.url)-Number(!!a.url)).slice(0,3);
     return {name,count:hits.length,total,examples};
   }
   const firsts=Object.keys(camps).map(name=>{
@@ -84,7 +127,49 @@ export function scout(games:ScoutGame[],team:string,vods:Vod[]){
   const wins=group.filter(g=>g.winner===team).length;
   const losses=group.filter(g=>g.winner!==team&&g.teams.includes(g.winner)).length;
   const dates=group.map(g=>g.date.slice(0,10)).filter(Boolean).sort();
-  return {team,count:group.length,wins,losses,from:dates[0],to:dates.at(-1),
-    small:group.length<MIN_GAMES,firsts,timing,comeback,top,...championPool(group,team),trends:draftTrends(group,team)};
+  const patches=[...new Set(group.map(g=>g.patch).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+  const patch=patches.length>1?patches[0]+' – '+patches.at(-1):patches[0]||'Unknown';
+  const pool=championPool(group,team);
+  const picked=new Map<string,ScoutGame[]>();
+  const banned=new Map<string,number>();
+  for(const g of group){
+    for(const name of lineup(g,team)){
+      const games=picked.get(name)??[];
+      games.push(g);
+      picked.set(name,games);
+    }
+    for(const name of new Set(g.selections?.[team]?.bans??[])){
+      if(name&&!lineup(g,team).includes(name))banned.set(name,(banned.get(name)??0)+1);
+    }
+  }
+  const presence=[...new Set([...picked.keys(),...banned.keys()])].map(name=>{
+    const picks=picked.get(name)?.length??0,bans=banned.get(name)??0;
+    return {name,picks,bans,count:picks+bans};
+  }).sort((a,b)=>b.count-a.count||b.picks-a.picks||a.name.localeCompare(b.name));
+  const trends=draftTrends(group,team);
+  const macro=macroProfile(group,team);
+  const habits:string[]=[];
+  function fact(text:string,stat?:{count:number;total:number}){
+    if(stat?.count&&stat.total)habits.push(text+' in '+stat.count+' of '+stat.total+' games.');
+  }
+  const ban=trends.bans[0],pick=trends.openings[0];
+  if(ban)fact('Banned '+ban.name,ban);
+  if(pick)fact('Opened with '+pick.name,pick);
+  fact('Lost after leading by 3,000+ gold',macro.throws);
+  const objectiveFacts=firsts.filter(r=>r.total).map(r=>({
+    name:(r.count*2>=r.total?'Secured ':'Conceded ')+r.name.toLowerCase(),
+    count:Math.max(r.count,r.total-r.count),total:r.total
+  })).sort((a,b)=>b.count/b.total-a.count/a.total);
+  for(const r of objectiveFacts.slice(0,2))fact(r.name,r);
+  fact('Won after trailing by 3,000+ gold',macro.rallies);
+  fact('Won from behind at 15 minutes',macro.behind);
+  if(objectiveFacts[2])fact(objectiveFacts[2].name,objectiveFacts[2]);
+  const clips=group.flatMap(game=>game.events.flatMap(e=>e.team&&game.teams.includes(e.team)?
+    [{game,at:e.at,type:e.type,by:e.team,score:e.score}]:[]))
+    .sort((a,b)=>b.score-a.score||b.game.date.localeCompare(a.game.date)||a.at-b.at)
+    .slice(0,5).map(h=>({...h,url:broadcast(h,vods,anchors)}));
+  return {team,count:group.length,wins,losses,from:dates[0],to:dates.at(-1),patch,
+    series:new Set(group.map(g=>g.seriesId)).size,macro,presence,picked,habits:habits.slice(0,5),clips,
+    small:group.length<MIN_GAMES,firsts,timing,comeback,top,...pool,trends};
 }
 export type ScoutSummary=ReturnType<typeof scout>;

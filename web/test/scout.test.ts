@@ -2,12 +2,57 @@ import {expect,it} from 'vitest';
 import {scoutGame,type ScoutGame} from '../../src/scout.js';
 import {scout} from '../src/scouting.js';
 import {htmlScouting} from '../src/scoutReport.js';
+import {describe} from 'vitest';
 import type {Vod} from '../src/model.js';
 const g=scoutGame({seriesId:'1',date:'',tournament:'',opponent:'Red'},{
  gameId:'a',gameNumber:1,durationSeconds:600,teamNames:{a:'Blue',b:'Red'},winner:'Red',
  gold:[],kills:[],pauses:[{second:1,resumed:false},{second:4,resumed:true}],
  objectives:[{second:19,team:'a',kind:'dragon'},{second:10,team:'b',kind:'dragon'}]
 },[]);
+
+describe('opponent brief',()=>{
+ const games:ScoutGame[]=[
+   {...g,patch:'16.10',sides:{Red:'red'},draft:{Red:['Star','Leaf']},rolePicks:{Red:{Mid:'Star'}},
+     selections:{Red:{firstPick:'Leaf',bans:['Sun','Sun']}},macro:{Red:{at:[20,500,1300],led:true,trailed:true}}},
+   {...g,patch:'16.9',gameNumber:2,gameId:'b',winner:'Blue',draft:{Red:['Sun']},sides:{Red:'blue'},
+     selections:{Red:{firstPick:'Sun',bans:['Leaf']}},macro:{Red:{at:[-40,200,null],led:true,trailed:false}}},
+   {...g,patch:'16.11',seriesId:'2',gameId:'c',macro:{Red:{at:[null,-100,100],led:false,trailed:false}}},
+   {...g,gameId:'d',macro:{Red:{at:[null,0,null],led:false,trailed:false}}},
+   {...g,gameId:'e',seriesId:'3',teams:['Gold','Blue'],patch:'17.1'}
+ ];
+ it('orders numeric patches and separates role, side and ban evidence',()=>{
+   const s=scout(games,'Red',[]);
+   expect([s.count,s.series,s.patch]).toEqual([4,2,'16.9 – 16.11']);
+   expect(s.presence[0]).toEqual({name:'Leaf',picks:1,bans:1,count:2});
+   expect(s.picked.get('Leaf')).toEqual([games[0]]);
+   expect(s.trends.comfort.find(r=>r.role==='Mid')?.choices).toEqual([{name:'Star',count:1,total:1}]);
+   expect(s.trends.bySide.map(r=>r.choices[0].name)).toEqual(['Sun','Leaf']);
+   expect(s.habits.length).toBeGreaterThanOrEqual(3);
+   expect(s.habits.every(h=>/\d+ of \d+ games\./.test(h))).toBe(true);
+ });
+ it('separates ties and missing samples from 15-minute win rates',()=>{
+   const m=scout(games,'Red',[]).macro;
+   expect(m.gold.map(x=>[x.average,x.total])).toEqual([[-10,2],[150,4],[700,2]]);
+   expect(m.ahead).toMatchObject({count:1,total:2});
+   expect(m.behind).toMatchObject({count:1,total:1});
+   expect(m.throws).toMatchObject({count:1,total:2});
+   expect(m.rallies).toMatchObject({count:1,total:1});
+   expect(scout([g],'Red',[]).macro.gold[0].average).toBeNull();
+ });
+ it('ranks both sides without preferring video, and respects pauses and manual sync',()=>{
+   const game=scoutGame(g,{gameId:'demo',gameNumber:1,durationSeconds:600,teamNames:{a:'Blue',b:'Red'},
+     winner:'Blue',gold:[],kills:[],pauses:g.pauses,objectives:[]},[1,8,2,7,5,4].map(score=>({
+       score,type:'objective',team:score%2?'a':'b',gameNumber:1,gameClockSecond:score+10,reason:'demo',goldBefore:0,goldAfter:0
+     })));
+   const vod={seriesId:'1',gameNumber:1,youtubeUrl:'https://youtu.be/abcd1234XYZ',gameStartVideoSecond:100} as Vod;
+   const s=scout([game],'Red',[vod],{'1:1':200});
+   expect(s.clips.map(c=>c.score)).toEqual([8,7,5,4,2]);
+   expect(s.clips.slice(0,2).map(c=>c.by)).toEqual(['Red','Blue']);
+   expect(s.clips[0].url).toContain('t=221');
+   expect(htmlScouting(s,false)).toContain('t=221');
+   expect(scout([game],'Red',[]).clips[0].url).toBeUndefined();
+ });
+});
 it('uses the first capture only and excludes missing camps',()=>{
  const r=scout([g],'Red',[]);
  expect(r.small).toBe(true);

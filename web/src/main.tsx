@@ -27,6 +27,9 @@ import type {Match} from '../../src/patterns.js';
 import {Review} from './ReviewPanel.js';
 import React,{useEffect,useMemo,useRef,useState}from'react';import{createRoot}from'react-dom/client';import{orderMoments,syncAnchor,matchingVod,momentOffset,type Game,type Moment,type Timeline,type Vod}from'./model.js';import'./style.css';import './accessible.css';
 const demo=import.meta.env.MODE==='demo';
+const query=new URLSearchParams(location.search);
+const linkedSeries=query.get('series')?.match(/^\d+$/)?.[0];
+const linkedGame=Number(query.get('game'));
 if(demo)document.title='Turning Point · SYNTHETIC demo';
 const fmt=(n:number)=>`${n<0?'−':'+'}${Math.abs(Math.round(n)).toLocaleString()}`;const clock=(s:number)=>`${s>=3600?Math.floor(s/3600)+':':''}${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function App(){const[vods,setVods]=useState<Vod[]>([]),[seriesId,setSeriesId]=useState(''),[timeline,setTimeline]=useState<Timeline|null>(null),[points,setPoints]=useState<Moment[]>([]),[teams,setTeams]=useState<Record<string,string>>({}),[gameNo,setGameNo]=useState(1),[error,setError]=useState(''),[anchor,setAnchor]=useState<number|null>(null),[videoReady,setVideoReady]=useState(false);const player=useRef<any>(null);const playerBox=useRef<HTMLDivElement>(null);const [patternsView,showPatterns]=useState(false);
@@ -54,8 +57,8 @@ useEffect(()=>{
   }).catch(()=>setBatchError('Run npm run batch:c9 and refresh to load all Cloud9 Kia games.'));
 },[]);
 const series=[...new Map([...matches,...vods].map(v=>[v.seriesId,v])).values()].sort((a,b)=>b.date.localeCompare(a.date));
-useEffect(()=>{Promise.all([readApi('vods').then(r=>r.json()),readApi('teams').then(r=>r.json())]).then(([v,t])=>{let mine:Vod[]=[];try{mine=loadLocal(localStorage)}catch{}setVods(mergeVods(v,mine));setTeams(Object.fromEntries(t.map((x:{id:string;name:string})=>[x.id,x.name])));setSeriesId(demo?'101':'3000378')}).catch(e=>setError('No match data loaded yet. Run npm run batch:c9 to process GRID files, or npm run demo for the synthetic dataset.'))},[]);
-useEffect(()=>{if(!seriesId)return;let stale=false;setError('');setTimeline(null);Promise.all([readApi(`series/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local timeline output');return r.json()}),readApi(`points/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local turning-point output');return r.json()})]).then(([tl,p])=>{if(stale)return;setTimeline(tl);setPoints(p);setGameNo(tl.games[0]?.gameNumber??1)}).catch(e=>!stale&&setError(`${e.message}. In the project folder run: npm run tp -- timeline ${seriesId} and npm run tp -- points ${seriesId}.`));return()=>{stale=true}},[seriesId]);
+useEffect(()=>{Promise.all([readApi('vods').then(r=>r.json()),readApi('teams').then(r=>r.json())]).then(([v,t])=>{let mine:Vod[]=[];try{mine=loadLocal(localStorage)}catch{}setVods(mergeVods(v,mine));setTeams(Object.fromEntries(t.map((x:{id:string;name:string})=>[x.id,x.name])));setSeriesId(linkedSeries??(demo?'101':'3000378'))}).catch(e=>setError('No match data loaded yet. Run npm run batch:c9 to process GRID files, or npm run demo for the synthetic dataset.'))},[]);
+useEffect(()=>{if(!seriesId)return;let stale=false;setError('');setTimeline(null);Promise.all([readApi(`series/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local timeline output');return r.json()}),readApi(`points/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local turning-point output');return r.json()})]).then(([tl,p])=>{if(stale)return;setTimeline(tl);setPoints(p);setGameNo(seriesId===linkedSeries&&tl.games.some((g:Game)=>g.gameNumber===linkedGame)?linkedGame:tl.games[0]?.gameNumber??1)}).catch(e=>!stale&&setError(`${e.message}. In the project folder run: npm run tp -- timeline ${seriesId} and npm run tp -- points ${seriesId}.`));return()=>{stale=true}},[seriesId]);
 const game=timeline?.games.find(g=>g.gameNumber===gameNo);const vod=matchingVod(vods,seriesId,gameNo);const videoId=useMemo(()=>{if(!vod)return'';try{const u=new URL(vod.youtubeUrl);return u.hostname==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')??''}catch{return''}},[vod]);
 const [film,setFilm]=useState(false);
 const [replay,setReplay]=useState(false);
@@ -176,7 +179,7 @@ useEffect(()=>{
   if(gameNo!==target.game.gameNumber){setGameNo(target.game.gameNumber);return}
   if(!game)return;
   const m=gamePoints.find(p=>p.type===target.fact.type&&p.gameClockSecond===target.fact.at);
-  setInspect(m?null:target);
+  setInspect(m||target.fact.type==='Game review'?null:target);
   if(m||scouting){
     setSelected(m??null);
     const start=manualAnchors.current[anchorKey(seriesId,gameNo)]??vod?.gameStartVideoSecond;
@@ -197,7 +200,7 @@ const sync=()=>{
   const current=Number.isFinite(manual)?manual:videoReady?(player.current?.getCurrentTime?.()??NaN):NaN;
   const next=syncAnchor(current,typed,game.pauses);
   if(next===null||typed>game.durationSeconds){setMessage('Check both times and pause on a live game frame.');return}
-  manualAnchors.current[anchorKey(seriesId,gameNo)]=next;
+  manualAnchors.current={...manualAnchors.current,[anchorKey(seriesId,gameNo)]:next};
   setAnchor(next);
   pending.current=null;
   setMessage('Sync updated for this game.');
@@ -277,7 +280,7 @@ return <div className={large?"app-shell larger":"app-shell"}><header className="
 {tool==='Patterns'?(batchError?<div className="error">{batchError}</div>:<Patterns matches={matches} onPick={openMoment}/>)
 :!catalog.length?<p role="status">{missing?'Run npm run scout and refresh to load all teams.':'Loading teams…'}</p>
 :tool==='Search'?<Search games={catalog} vods={vods} anchors={manualAnchors.current} pick={openMoment}/>
-:<Scout games={catalog} vods={vods} pick={openMoment}/>}</div>
+:<Scout anchors={manualAnchors.current} games={catalog} vods={vods} pick={openMoment}/>}</div>
 {!patternsView&&<><section className="toolbar"><div><label htmlFor="series">Series</label><select id="series" value={seriesId} onChange={e=>{setInspect(null);setTarget(null);setSeriesId(e.target.value)}}>{scouting&&!series.some(s=>s.seriesId===seriesId)&&<option value={seriesId}>{scouting.teams.join(" vs ")} · {scouting.date.slice(0,10)}</option>}{series.map(s=><option key={s.seriesId} value={s.seriesId}>{demo?s.tournament+' · Blue Demo vs Red Demo':s.date.slice(0,10)+' · C9 vs '+s.opponent+' · '+s.tournament}</option>)}</select></div><div className="series-note">{demo?'Fictional series':timeline?`${timeline.games.length} games · ${series.find(s=>s.seriesId===seriesId)?.date.slice(0,10)??''}`:'Loading series…'}</div><button className="film-launch" disabled={!game} onClick={openFilm}>Play film session</button><button className="film-launch replay-launch" disabled={!game} onClick={openReplay}>Replay live</button><button className="film-launch replay-launch" disabled={!game} onClick={()=>{if(videoReady)player.current?.pauseVideo?.();setComparing(true)}}>Compare</button>
 {comparing&&game&&<Compare defaultTeam={demo?'Blue Demo':'Cloud9 Kia'} exit={()=>setComparing(false)} current={{label:'This game (G'+gameNo+')',game,team:perspective(game,demo?'Blue Demo':'Cloud9 Kia')??'',points:gamePoints}} options={(catalog.length?catalog.map(g=>({seriesId:g.seriesId,gameNumber:g.gameNumber,label:g.date.slice(0,10)+' · '+g.teams.join(' vs ')+' · G'+g.gameNumber+(g.tournament?' · '+g.tournament:'')})):(timeline?.games??[]).map(g=>({seriesId,gameNumber:g.gameNumber,label:'This series · G'+g.gameNumber}))).filter(o=>!(o.seriesId===seriesId&&o.gameNumber===gameNo))}/>}
 {replay&&game&&<Replay game={game} points={gamePoints} teams={sides} exit={()=>setReplay(false)} onSeek={m=>{setReplay(false);picked(m)}}/>}

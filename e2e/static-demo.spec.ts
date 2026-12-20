@@ -36,6 +36,10 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   await expect(page.getByRole('heading',{name:'2 wins / 2 losses'})).toBeVisible();
   await button('Scouting').click();
   await expect(page.getByRole('heading',{name:'Blue Demo · 4 games'})).toBeVisible();
+  await expect(page.getByRole('group',{name:'Sample and record'})).toContainText('16.9 – 16.10');
+  await expect(page.getByRole('table',{name:'Role comfort'})).toContainText('Starfall');
+  await expect(page.locator('.clip-list button')).toHaveCount(5);
+  await page.locator('.pool-more summary').first().click();
   await expect(page.getByRole('row',{name:'Emberlyn 2 2 0'})).toBeVisible();
   await expect(page.getByRole('list',{name:'Most banned'})).toContainText('Sunforge');
   await expect(page.getByRole('list',{name:'First picks'})).toContainText('Starfall');

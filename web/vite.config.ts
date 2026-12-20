@@ -96,8 +96,8 @@ async function syntheticApi():Promise<Plugin>{
     data.set('/points/'+id,points);
     const info={seriesId:id,date:'2026-01-0'+(104-Number(id)),opponent:'Red Demo',tournament:title};
     for(const g of timeline.games){
-      const {sides,draft,selections}=demoDraft(id,g.gameNumber);
-      scout.push(scoutGame(info,g,points,sides,'',draft,selections));
+      const {sides,draft,selections,rolePicks,patch}=demoDraft(id,g.gameNumber);
+      scout.push(scoutGame(info,g,points,sides,patch,draft,selections,rolePicks));
     }
     for(const g of timeline.games)matches.push(describeGame(info,g,points,'Blue Demo'));
   }

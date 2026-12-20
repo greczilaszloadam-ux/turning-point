@@ -37,12 +37,13 @@ test.describe('synthetic demo smoke test', () => {
     await expect(first).toHaveAttribute('aria-pressed', 'true');
     const team = page.getByLabel('Scout team');
     await expect(team).toHaveValue('Blue Demo');
-    await expect(page.getByRole('heading',{name:'Champion pool'})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Highest presence'})).toBeVisible();
     const dragon = page.getByRole('article').filter({has: page.getByRole('heading', {name: 'First Dragon'})});
     await expect(dragon).toContainText('4 of 4');
     await team.selectOption('Red Demo');
     await expect(dragon).toContainText('0 of 4');
     await team.selectOption('Blue Demo');
+    await dragon.locator('summary').click();
     await dragon.getByRole('button', {name: /08:10/}).click();
     await expect(views.getByRole('button', {name: 'Game review'})).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.inspect-time')).toHaveText('First Dragon · 08:10');

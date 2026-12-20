@@ -50,7 +50,7 @@ if(Number.isNaN(part)){
       const x=valid.find(a=>a.game_id===g.gameId)!;
       games.push(scoutGame({seriesId:id,date:r.scheduled_start,tournament:r.event,opponent:x.team2_name},g,points,
         {[x.team1_name]:x.team1_side,[x.team2_name]:x.team2_side},x.patch,rosters.get(g.gameId),
-        drafts.forGame(g.gameId,g.teamNames!)));
+        drafts.forGame(g.gameId,g.teamNames!),drafts.roles.forGame(g)));
     }
     if(series.games.length!==valid.length)throw Error('Incomplete series '+id);
     await writeFile(resolve(dir,id+'.json'),JSON.stringify(series));

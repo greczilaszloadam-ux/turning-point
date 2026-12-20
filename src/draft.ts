@@ -1,3 +1,4 @@
+import {RoleIndex} from './roles.js';
 /** Only the scouting index needs draft history. Keep ordered actions out of exported timelines. */
 export interface DraftAction {
   sequenceNumber:number;
@@ -9,6 +10,7 @@ export type DraftSummary=Record<string,{firstPick?:string;bans:string[]}>;
 
 /** Use the latest full snapshot so repeated states and reversed actions don't inflate totals. */
 export class DraftIndex {
+  readonly roles=new RoleIndex();
   private games=new Map<string,DraftAction[]>();
   record(gameId:string,actions:DraftAction[]){
     this.games.set(gameId,actions);

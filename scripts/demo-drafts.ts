@@ -1,3 +1,4 @@
+import {roles} from '../src/roles.js';
 // Fictional rosters keyed by demo series and game. Team names stay fixed when sides swap.
 type Lineup=[string,string,string,string,string];
 function match(blueDemo:Lineup,redDemo:Lineup,swap=false){
@@ -28,7 +29,10 @@ export function demoDraft(seriesId:string,gameNumber:number){
   const game=matches[key];
   if(!game)throw Error('Missing fictional draft for '+seriesId+' G'+gameNumber);
   const {first,bans}=decisions[key];
-  return {...game,selections:{
+  const rolePicks=Object.fromEntries(Object.entries(game.draft).map(([team,names])=>
+    [team,Object.fromEntries(roles.map((role,i)=>[role,names[i]]))]));
+  const patch=seriesId==='103'?'16.9':'16.10';
+  return {...game,patch,rolePicks,selections:{
     'Blue Demo':{firstPick:first[0],bans:bans[0]},
     'Red Demo':{firstPick:first[1],bans:bans[1]}
   }};

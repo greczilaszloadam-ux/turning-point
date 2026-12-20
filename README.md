@@ -19,6 +19,32 @@ Blue Demo banned Sunforge in all four games and opened with Starfall twice. Clic
 | In **Comeback**, open **Why this moment?** for the 29:28 teamfight. Red Demo traded one death for four kills. | Choose **Scouting report ↓** to download a one-page summary of the selected team. Print the HTML or save it as a PDF. |
 | [![Why panel with the teamfight rule, players and gold change at 29:28](docs/img/turning-point-why.png)](docs/img/turning-point-why.png) | [![Printable scouting report for Blue Demo with side win rates, bans and first picks](docs/img/analyst-report.png)](docs/img/analyst-report.png) |
 
+## Features
+
+**Scout**
+* **Scouting view (opens first):** an opponent's highest-presence champions (picks and bans), comfort picks by role, first picks per side, blue and red side win rates, gold difference at 10/15/20 minutes, first objectives, habits with "X of Y games" counts and the highest-impact plays to review.
+* **Printable scouting report:** one page (A4 or Letter) for draft prep, saved from the browser as PDF.
+* **Search and compare:** search across games and compare two games on one gold-difference scale with 10/15/20/25-minute checkpoints.
+
+**Review**
+* **Click-to-VOD:** deterministic turning-point detection (gold swings, objectives, teamfights, aces, throws and comebacks, base pushes) linked to the second in the official YouTube broadcast.
+* **Film session:** queue tagged moments, step through them with keyboard shortcuts (J/K, T, N, P) and draw on the paused video.
+* **Replay live:** play a game back at 10-60x with the clock, gold and moments appearing as they happen.
+
+**Explain**
+* **Why this moment?** The rule that fired, its threshold, players nearby, patch and draft, gold before and after, and the win-chance change from a local model.
+* **What-if:** the most similar situations from other pro games and how they ended.
+
+**Share**
+* HTML and print-to-PDF review sheets, Discord text and a weekly coach summary from the CLI.
+
+## Limitations and honest notes
+
+* **Match data:** GRID data is licensed for the hackathon and is not in this repository. `npm ci && npm run demo` runs the fictional synthetic dataset instead.
+* **VOD sync:** live-stream archives get an automatic start estimate from the YouTube stream start and the GRID game start (labelled `auto`). Edited uploads need one manual **Sync**.
+* **Win chance:** a simple local logistic-regression model with 71% accuracy on held-out series. It shows historical associations, not causes.
+* **Draft data:** champion pools, bans and roles appear only where the GRID feed records them. Roles are estimated from items and early lane positions.
+
 ## Demo details
 
 ### Build the static demo

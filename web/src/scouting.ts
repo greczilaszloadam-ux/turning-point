@@ -187,6 +187,11 @@ export function filterGames(games:ScoutGame[],team:string,{lastSeries,patch}:Sco
   }
   return group;
 }
+/** Words for the active filter, empty when none. */
+export function filterLabel({lastSeries,patch}:ScoutFilter={}){
+  return [lastSeries===1?'Latest series':lastSeries?'Last '+lastSeries+' series':'',patch?'Patch '+patch:'']
+    .filter(Boolean).join(' · ');
+}
 export function teamPatches(games:ScoutGame[],team:string){
   return [...new Set(games.filter(g=>g.teams.includes(team)).map(g=>g.patch).filter(Boolean))]
     .sort((a,b)=>b.localeCompare(a,'en',{numeric:true}));

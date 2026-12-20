@@ -36,3 +36,18 @@ describe('scouting filters',()=>{
     expect(s.patch).toBe('16.3');
   });
 });
+
+import {filterLabel} from '../src/scouting.js';
+import {htmlScouting} from '../src/scoutReport.js';
+describe('filter label',()=>{
+  it('names the active filter and stays empty without one',()=>{
+    expect(filterLabel()).toBe('');
+    expect(filterLabel({lastSeries:1})).toBe('Latest series');
+    expect(filterLabel({lastSeries:5,patch:'16.3'})).toBe('Last 5 series · Patch 16.3');
+  });
+  it('the printable report states the filter',()=>{
+    const s=scout(filterGames(games,'Red',{lastSeries:1}),'Red',[]);
+    expect(htmlScouting(s,true,undefined,'Latest series')).toContain('Filter: Latest series');
+    expect(htmlScouting(s,true)).not.toContain('Filter:');
+  });
+});

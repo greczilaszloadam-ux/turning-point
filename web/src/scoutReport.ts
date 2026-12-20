@@ -40,7 +40,7 @@ const table=(heads:string[],rows:string[][])=>'<table><thead><tr>'+
 const metric=(r:{name:string;count:number;total:number})=>
   [esc(r.name),r.count+' / '+r.total,percentage(r.count,r.total)];
 
-export function htmlScouting(s:ScoutSummary,synthetic:boolean,appUrl?:string){
+export function htmlScouting(s:ScoutSummary,synthetic:boolean,appUrl?:string,scope=''){
   const home=appUrl&&/^https?:\/\//i.test(appUrl)?appUrl:undefined;
   const champion=(name:string)=>{
     const games=s.picked.get(name);
@@ -63,7 +63,7 @@ export function htmlScouting(s:ScoutSummary,synthetic:boolean,appUrl?:string){
     <header><strong>Turning Point · Scouting report${synthetic?' · Synthetic demo':''}</strong>
       <div class="strip"><div><h1>${esc(s.team)}</h1>
         <b>${s.series} series · ${s.count} games · ${s.wins} W / ${s.losses} L</b>
-        <p>Patch ${esc(s.patch)} · ${dates}</p></div>
+        <p>Patch ${esc(s.patch)} · ${dates}</p>${scope?'<p class="notes">Filter: '+esc(scope)+'</p>':''}</div>
         ${table(['Side','Wins','Rate'],s.trends.sides.map(r=>metric({name:r.side==='blue'?'Blue side':'Red side',count:r.wins,total:r.total})))}
       </div>
       ${s.small?'<p class="notes">Small sample · Fewer than 8 games.</p>':''}

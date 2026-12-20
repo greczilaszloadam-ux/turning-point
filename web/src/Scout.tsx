@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import type {ScoutGame} from '../../src/scout.js';
-import {clipLabel,filterGames,opponent,percentage,reviewPath,scout,signedGold,teamPatches,type Jump} from './scouting.js';
+import {clipLabel,filterGames,filterLabel,opponent,percentage,reviewPath,scout,signedGold,teamPatches,type Jump} from './scouting.js';
 import type {Vod} from './model.js';
 import {clock,type Anchors} from './playlist.js';
 import {htmlScouting} from './scoutReport.js';
@@ -22,7 +22,7 @@ export function Scout({games,vods,anchors,pick}:Props){
   const {count,firsts,trends,macro}=s;
   function exportReport(){
     const slug=team.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'team';
-    downloadMarkdown(htmlScouting(s,import.meta.env.MODE==='demo',location.href),'scouting-report-'+slug+'.html','text/html');
+    downloadMarkdown(htmlScouting(s,import.meta.env.MODE==='demo',location.href,filterLabel({lastSeries,patch})),'scouting-report-'+slug+'.html','text/html');
   }
   const championButton=(name:string)=>s.picked.has(name)
     ?<button className="champion-link" aria-haspopup="dialog" onClick={()=>choose(name)}>{name}</button>

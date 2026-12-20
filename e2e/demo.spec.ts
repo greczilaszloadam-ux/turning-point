@@ -28,6 +28,25 @@ test.describe('synthetic demo smoke test', () => {
     await expect(film).toBeHidden();
   });
 
+  test('judges can scout an opponent and inspect the first dragon directly', async ({page}) => {
+    await page.goto('/');
+    const views = page.getByRole('navigation', {name: 'Main views'});
+    const first = views.getByRole('button').first();
+    await expect(first).toHaveAccessibleName('Scouting');
+    await first.click();
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    const team = page.getByLabel('Scout team');
+    await expect(team).toHaveValue('Blue Demo');
+    const dragon = page.getByRole('article').filter({has: page.getByRole('heading', {name: 'First Dragon'})});
+    await expect(dragon).toContainText('4 of 4');
+    await team.selectOption('Red Demo');
+    await expect(dragon).toContainText('0 of 4');
+    await team.selectOption('Blue Demo');
+    await dragon.getByRole('button', {name: /08:10/}).click();
+    await expect(views.getByRole('button', {name: 'Game review'})).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.inspect-time')).toHaveText('First Dragon · 08:10');
+  });
+
   test('replay live and compare open from the toolbar', async ({page}) => {
     await page.goto('/');
     await page.getByRole('button', {name: 'Replay live'}).click();

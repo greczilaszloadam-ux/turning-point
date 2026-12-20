@@ -1,0 +1,211 @@
+{
+  "measuredOn": "2026-12-19",
+  "method": "Seek the official VOD to anchor + moment clock for the first five distinct detector moments per game, then read the in-game clock shown on the broadcast. errorsSeconds = shown clock - wanted clock, in whole seconds; null = the broadcast showed a replay or other shot with no game clock. Moment times themselves are not stored here.",
+  "note": "3000372 game 4: stored anchor 9674 is wrong. At that anchor the two readable jumps were both +39 s. 9635 was tested instead.",
+  "games": [
+    {
+      "seriesId": "3000372",
+      "gameNumber": 1,
+      "youtubeUrl": "https://www.youtube.com/watch?v=2vWB61NJx0w",
+      "storedAnchor": 530,
+      "testedAnchor": 530,
+      "errorsSeconds": [
+        1,
+        null,
+        1,
+        1,
+        1
+      ],
+      "maxErrorSeconds": 1,
+      "readable": 4,
+      "noClockShown": 1
+    },
+    {
+      "seriesId": "3000372",
+      "gameNumber": 2,
+      "youtubeUrl": "https://www.youtube.com/watch?v=2vWB61NJx0w",
+      "storedAnchor": 3381,
+      "testedAnchor": 3381,
+      "errorsSeconds": [
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "maxErrorSeconds": 1,
+      "readable": 5,
+      "noClockShown": 0
+    },
+    {
+      "seriesId": "3000372",
+      "gameNumber": 3,
+      "youtubeUrl": "https://www.youtube.com/watch?v=2vWB61NJx0w",
+      "storedAnchor": 6369,
+      "testedAnchor": 6369,
+      "errorsSeconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxErrorSeconds": 0,
+      "readable": 5,
+      "noClockShown": 0
+    },
+    {
+      "seriesId": "3000372",
+      "gameNumber": 4,
+      "youtubeUrl": "https://www.youtube.com/watch?v=2vWB61NJx0w",
+      "storedAnchor": 9674,
+      "testedAnchor": 9635,
+      "errorsSeconds": [
+        0,
+        1,
+        0,
+        0,
+        null
+      ],
+      "maxErrorSeconds": 1,
+      "readable": 4,
+      "noClockShown": 1
+    },
+    {
+      "seriesId": "3000374",
+      "gameNumber": 1,
+      "youtubeUrl": "https://www.youtube.com/watch?v=xd_fJRWZuVI",
+      "storedAnchor": 6106,
+      "testedAnchor": 6106,
+      "errorsSeconds": [
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "maxErrorSeconds": 1,
+      "readable": 5,
+      "noClockShown": 0
+    },
+    {
+      "seriesId": "3000374",
+      "gameNumber": 2,
+      "youtubeUrl": "https://www.youtube.com/watch?v=xd_fJRWZuVI",
+      "storedAnchor": 9073,
+      "testedAnchor": 9073,
+      "errorsSeconds": [
+        null,
+        null,
+        null,
+        1,
+        1
+      ],
+      "maxErrorSeconds": 1,
+      "readable": 2,
+      "noClockShown": 3
+    },
+    {
+      "seriesId": "3000374",
+      "gameNumber": 3,
+      "youtubeUrl": "https://www.youtube.com/watch?v=xd_fJRWZuVI",
+      "storedAnchor": 11975,
+      "testedAnchor": 11975,
+      "errorsSeconds": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "maxErrorSeconds": 1,
+      "readable": 5,
+      "noClockShown": 0
+    },
+    {
+      "seriesId": "3000374",
+      "gameNumber": 4,
+      "youtubeUrl": "https://www.youtube.com/watch?v=xd_fJRWZuVI",
+      "storedAnchor": 14415,
+      "testedAnchor": 14415,
+      "errorsSeconds": [
+        0,
+        0,
+        0,
+        null,
+        0
+      ],
+      "maxErrorSeconds": 0,
+      "readable": 4,
+      "noClockShown": 1
+    },
+    {
+      "seriesId": "3000378",
+      "gameNumber": 1,
+      "youtubeUrl": "https://www.youtube.com/watch?v=HK3AN671WX0",
+      "storedAnchor": 7752,
+      "testedAnchor": 7752,
+      "errorsSeconds": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxErrorSeconds": 0,
+      "readable": 5,
+      "noClockShown": 0
+    },
+    {
+      "seriesId": "3000378",
+      "gameNumber": 2,
+      "youtubeUrl": "https://www.youtube.com/watch?v=HK3AN671WX0",
+      "storedAnchor": 10841,
+      "testedAnchor": 10841,
+      "errorsSeconds": [
+        1,
+        null,
+        1,
+        1,
+        1
+      ],
+      "maxErrorSeconds": 1,
+      "readable": 4,
+      "noClockShown": 1
+    },
+    {
+      "seriesId": "3000378",
+      "gameNumber": 3,
+      "youtubeUrl": "https://www.youtube.com/watch?v=HK3AN671WX0",
+      "storedAnchor": 14387,
+      "testedAnchor": 14387,
+      "errorsSeconds": [
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "maxErrorSeconds": 1,
+      "readable": 5,
+      "noClockShown": 0
+    },
+    {
+      "seriesId": "3000378",
+      "gameNumber": 4,
+      "youtubeUrl": "https://www.youtube.com/watch?v=HK3AN671WX0",
+      "storedAnchor": 17981,
+      "testedAnchor": 17981,
+      "errorsSeconds": [
+        0,
+        0,
+        0,
+        0,
+        null
+      ],
+      "maxErrorSeconds": 0,
+      "readable": 4,
+      "noClockShown": 1
+    }
+  ]
+}

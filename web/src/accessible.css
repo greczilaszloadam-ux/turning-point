@@ -123,6 +123,9 @@
   .app-shell .game-tabs button{padding:8px}
   .app-shell .review-nav button{padding:8px}
 }
+@media(max-width:540px){
+  .app-shell .app-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(forced-colors:active){.symbol-badge,.plot-mark{border:2px solid ButtonText}}
 .share{margin-top:16px;border-top:1px solid #52799a}
 .share summary{cursor:pointer;padding:12px 0}

@@ -34,7 +34,7 @@ const [matches,setMatches]=useState<Match[]>([]);
 const [batchError,setBatchError]=useState('');
 const [target,setTarget]=useState<Jump|null>(null);
 const [inspect,setInspect]=useState<Jump|null>(null);
-const [tool,setTool]=useState('Team patterns');
+const [tool,setTool]=useState<'Scouting'|'Patterns'|'Search'>('Patterns');
 const [catalog,setCatalog]=useState<ScoutGame[]>([]);
 const [missing,setMissing]=useState(false);
 useEffect(()=>{
@@ -256,15 +256,25 @@ const jump=game&&anchor!==null&&(selected||inspection)?momentOffset(selected??{g
 const teamNames=Object.values(sides);
 const blue=teamNames.find(n=>['Cloud9 Kia','Blue Demo'].includes(n))??teamNames[0];
 const link=vod?.youtubeUrl+(jump===null?'':'&t='+Math.round(jump)+'s');
-return <div className={large?"app-shell larger":"app-shell"}><header className="topbar"><div className="brand-mark">TP</div><div><div className="eyebrow">{demo?'SYNTHETIC · Blue Demo vs Red Demo':'LEAGUE OF LEGENDS'}</div><h1>Turning Point</h1></div><nav className="app-nav"><button aria-pressed={!patternsView} onClick={()=>showPatterns(false)}>Game review</button>
-<button data-tour="patterns" aria-pressed={patternsView} onClick={()=>{setReview(false);setDetailTab(false);showPatterns(true)}}>Patterns</button></nav><div className="top-meta"><span className="live-dot"/> {demo?'Synthetic demo data – not real matches':'LOCAL DATA VIEW'}</div><button className="size-button" aria-pressed={large} onClick={()=>{
+const openTool=(name:typeof tool)=>{
+  setReview(false);
+  setDetailTab(false);
+  setTool(name);
+  showPatterns(true);
+};
+return <div className={large?"app-shell larger":"app-shell"}><header className="topbar"><div className="brand-mark">TP</div><div><div className="eyebrow">{demo?'SYNTHETIC · Blue Demo vs Red Demo':'LEAGUE OF LEGENDS'}</div><h1>Turning Point</h1></div>
+<nav className="app-nav" aria-label="Main views" data-tour="patterns">
+  <button aria-pressed={patternsView&&tool==='Scouting'} onClick={()=>openTool('Scouting')}>Scouting</button>
+  <button aria-pressed={!patternsView} onClick={()=>showPatterns(false)}>Game review</button>
+  <button aria-pressed={patternsView&&tool==='Patterns'} onClick={()=>openTool('Patterns')}>Patterns</button>
+  <button aria-pressed={patternsView&&tool==='Search'} onClick={()=>openTool('Search')}>Search</button>
+</nav><div className="top-meta"><span className="live-dot"/> {demo?'Synthetic demo data – not real matches':'LOCAL DATA VIEW'}</div><button className="size-button" aria-pressed={large} onClick={()=>{
   setLarge(!large);try{localStorage.setItem('tp.large',String(!large))}catch{/* Session only */}
 }}><ALargeSmall aria-hidden size={21}/> Larger text</button>
 <button className="help-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={()=>setGuide('help')}>?</button>
 {guide&&<Guide key={guide} mode={guide} close={closeGuide} restart={()=>setGuide('tour')}/>}</header><main>
 <div hidden={!patternsView}>
-<nav className="tools">{['Team patterns','Scouting','Search'].map(name=><button key={name} aria-pressed={name===tool} onClick={()=>setTool(name)}>{name}</button>)}</nav>
-{tool==='Team patterns'?(batchError?<div className="error">{batchError}</div>:<Patterns matches={matches} onPick={openMoment}/>)
+{tool==='Patterns'?(batchError?<div className="error">{batchError}</div>:<Patterns matches={matches} onPick={openMoment}/>)
 :!catalog.length?<p role="status">{missing?'Run npm run scout and refresh to load all teams.':'Loading teams…'}</p>
 :tool==='Search'?<Search games={catalog} vods={vods} anchors={manualAnchors.current} pick={openMoment}/>
 :<Scout games={catalog} vods={vods} pick={openMoment}/>}</div>

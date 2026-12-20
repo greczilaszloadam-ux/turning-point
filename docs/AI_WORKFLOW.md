@@ -1,22 +1,26 @@
-# How the team used Claude, ChatGPT/Codex and Gemini
+# How we built Turning Point
 
-The owner selected the coaching use case and set the order of work. Jira project TD carried the briefs, constraints, review findings and test results. Claude worked on the prototype and reviewed the dashboard and batch results. ChatGPT/Codex implemented the local TypeScript pipeline, CLI, React dashboard and tests. Codex recorded results on the relevant issue and sent a short completion message to the Hackathon project chat in Claude Desktop.
+The owner wanted a coach to be able to question a team tendency and jump straight to the play behind it. The owner set priorities and kept control of publication. We used Jira project TD for briefs, review findings and test results. Codex also sent short completion or blocker notices to the Hackathon project chat in Claude Desktop.
 
-## Two examples of the handoff
+## Who did what
 
-1. **From event feeds to video.** Claude supplied working logic for selecting the current game and reading team net worth. Codex integrated it into the streaming loader and built the detector (TD-71 and TD-72). The owner narrowed the broadcast list to three series. Claude supplied game-start anchors on TD-73. Codex connected the twelve metadata rows to the sync spike and dashboard (TD-74 and TD-75). The player supports manual correction when the broadcast clock drifts.
-2. **From review to a regression test.** The TD-76 batch showed 847 gold swings and zero inhibitors among 1,408 ranked moments across 142 games. Claude flagged isolated gold spikes and the missing inhibitors on TD-78. Codex checked the feed vocabulary, mapped fortifier completions, added a three-sample median and a persistence check, and tested both a transient spike and a sustained gain. The TD-78 rerun on the same games yielded 285 swings and 229 inhibitors among 1,419 ranked moments. These counts describe the detector output. They do not measure coaching accuracy.
+| Tool | Contribution | Evidence |
+| --- | --- | --- |
+| WebStorm | We opened the project and shared npm run configurations for tests, type checking, the dashboard and the Cloud9 batch. Claude ran **Tests (vitest)** in the IDE. Codex verified the Run panel and captured the result. | [TD-82](https://one-atlas-wfbe.atlassian.net/browse/TD-82) and [WebStorm screenshots](JETBRAINS.md) show 15 tests across five files passing on 18 December. |
+| Claude | Prototyped the loader, reviewed detector output, and wrote the first decisive moment rule, the licence guard, similar-game lookup and weekly summary. | [TD-83](https://one-atlas-wfbe.atlassian.net/browse/TD-83), [TD-84](https://one-atlas-wfbe.atlassian.net/browse/TD-84) and [TD-97](https://one-atlas-wfbe.atlassian.net/browse/TD-97) |
+| Gemini | Drafted the [fictional scenarios](DEMO_SCENARIOS.md), [interface copy and accessibility guidance](UX_COPY_A11Y.md). Proposed 20 edge cases from the rule descriptions. | [TD-98](https://one-atlas-wfbe.atlassian.net/browse/TD-98) and [TD-99](https://one-atlas-wfbe.atlassian.net/browse/TD-99) |
+| Codex | Implemented the streaming loader, detector, CLI and React dashboard. Built the synthetic fixtures, wired up opponent scouting and tested the journey from a statistic to the game clock. | [TD-71](https://one-atlas-wfbe.atlassian.net/browse/TD-71), [TD-72](https://one-atlas-wfbe.atlassian.net/browse/TD-72), [TD-86](https://one-atlas-wfbe.atlassian.net/browse/TD-86) and [TD-92](https://one-atlas-wfbe.atlassian.net/browse/TD-92) |
 
-## Status lines and the night shift
+The Git author records who committed a change. Jira also records who drafted and reviewed it. For example, Codex committed Claude’s [similar-game lookup](../src/whatif.ts) and weekly summary in `bf440f2`, then connected the results to the dashboard in `c92b64d`.
 
-Every agent ended its replies with a fixed status line, so a glance at the screen was enough to see who was done or stuck: Codex wrote `[Codex] ...` into the project chat, Gemini ended each answer with `[Gemini] KÉSZ` (done), `[Gemini] ELAKADTAM: <reason>` (stuck) or `[Gemini] DOLGOZOM` (working). When Codex hit its usage limit late on 18 December, the work did not stop. Gemini took over the writing tasks (video script, Devpost text, judge instructions) and Claude implemented the first-decisive-moment rule (TD-83) and the licence guard (TD-84) directly, with tests, for Codex to verify and finish after its quota reset.
+## How review changed the product
 
-## What went wrong and what we would change
+**A final tie looked like a comeback.** Gemini asked what happens when the winning side only gets back to even. Claude [triaged the cases](EDGE_CASES.md). Codex reproduced case 13 with a hand-made gold curve ending at zero and recorded the expected failure in `e02e5ba`. The classifier had selected the first sample after a deficit, even if it was a tie. In `4f5c1d4`, Codex required a positive lead and classified a tied finish as undetermined. The [regression test](../test/edge-cases.test.ts) also checks that a temporary tie followed by a real lead still qualifies.
 
-- **Usage limits.** Codex ran out of quota mid-sprint. A second agent for non-code work kept momentum, but the queue should have been ordered so that code-heavy tickets finish before the evening.
-- **Manual nudging.** Watching an agent on screen and nudging it when it stalled worked for a short sprint, but it does not scale. Tighter ticket scopes and automated gates (`npm test`, `npm run guard`) catch more than a human-style glance.
-- **Consequences posing as causes.** The first Patterns view highlighted base pushes in losses. Review caught that these follow from a lost game rather than explain it, which led to the first-decisive-moment rule.
+**Batch totals exposed two detector problems.** Claude questioned the spike count and missing inhibitors in [TD-78](https://one-atlas-wfbe.atlassian.net/browse/TD-78). Codex checked the feed’s fortifier events, applied a three-sample median and required gold gains to persist. On the same 142 games, ranked gold swings fell from 847 to 285 and inhibitors rose from 0 to 229. These historical counts measure the output of the ranking rules. Coaching value still needs human review.
 
-## Boundaries
+**The demo had to work without licensed data.** Claude reviewed Gemini’s fictional scenarios. Codex built a fixed-seed generator and tests in `bafa5e7`, then packaged the same synthetic API as static JSON in `c33ace6`. The [browser tests](../e2e/demo.spec.ts) in `fd7579c` follow Blue Demo’s first dragon at 08:10 from Scouting to Game review. A [separate test](../e2e/static-demo.spec.ts) checks all ten JSON responses under a nested URL.
 
-The owner controls publication and submission. GRID files and generated event-level outputs stay local. The dashboard calculates scores and descriptions with deterministic rules. The AI tools were used during development and review. Running the analysis requires no AI service.
+## Checks and boundaries
+
+We run `npm run guard`, `npm run typecheck` and `npm test` before local commits. Playwright exercises the demo with external requests blocked. The [guard](../scripts/guard.mjs) checks tracked files for restricted data and generated outputs. Raw GRID files, per-event extracts and the local analysis corpus stay out of Git. The app runs its scoring and explanations locally without an AI service.

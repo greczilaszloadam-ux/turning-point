@@ -2,17 +2,21 @@
 
 ## For judges
 
-If you have the hosted demo link, open it in a browser. Choose Stomp, Comeback or Throw. All four games are fictional. Notes and tags stay in that browser.
+**Try it in a browser.** Open the hosted demo if you have the link. Click **Skip tour**, then **Scouting**. With **Blue Demo** selected, find **First Dragon** and click **08:10**. The game review opens at that capture. Select a nearby turning point to see why it ranked. All four games are fictional. Notes and tags stay in your browser.
+
+**Run it locally.** With Node.js 22.15+ and npm, run `npm ci` and then `npm run demo` in the project root. Open the URL Vite prints. No GRID download, video, account or API key is needed.
+
+**Build for a static host.** After `npm ci`, run `npm run build:demo` and serve `dist-demo/` over HTTP. The demo needs no API server.
+
+## Demo details
 
 ### Build the static demo
 
-With dependencies installed, run `npm run build:demo` from the project root. Serve the contents of `dist-demo/` from any static web host, including a subdirectory such as `/turning-point/`. For a local check, run `npx vite preview --outDir dist-demo` and open the printed URL. The demo reads ten JSON files built from the committed synthetic fixtures. It needs no API server or GRID files.
+The build works under a subdirectory such as `/turning-point/`. To preview it locally, run `npx vite preview --outDir dist-demo` and open the printed URL. The demo reads ten JSON files built from the committed synthetic fixtures.
 
 The Playwright suite (`npm run e2e`) serves the build at `/turning-point/` with Vite preview and checks all ten JSON responses. For a repository already configured for Pages, the **Deploy synthetic judge demo** workflow runs only on manual dispatch. It publishes only `dist-demo/`. Pushing a commit never starts this workflow.
 
-### Run the demo locally
-
-Use Node 22.15+ and run `npm ci` followed by **`npm run demo`**. Open the local URL printed by Vite. No GRID download, account, API key or video is needed.
+### Explore the scenarios
 
 The SYNTHETIC dashboard offers Stomp, Comeback and Throw (two games). Try the Comeback fight around 29:30, select a moment and open Review mode. All players, positions, gold totals and events are fictional. The generator reads only [the scenario specification](docs/DEMO_SCENARIOS.md). Run `npm run demo:data` to recreate the three committed NDJSON files with the same seed. The regular loader and detector process those fixtures at startup. The separate `npm run dev` workflow below uses your local licensed dataset.
 
@@ -20,16 +24,7 @@ The SYNTHETIC dashboard offers Stomp, Comeback and Throw (two games). Try the Co
 
 Turning Point helps a League of Legends coach review a match. It streams local GRID events into a game timeline, ranks up to ten moments per game and plots them on a gold-difference chart. Select a moment to inspect the reason and jump to the corresponding public broadcast when a video is available. The rules run locally and require no model, paid service or API key.
 
-## For judges: try it in 5 minutes
-
-You need Node.js 22.15+ (built-in Zstandard) and npm. No paid service, model or API key is involved.
-
-1. `npm install`
-2. `npm test` runs every test on synthetic fixtures, so it needs no GRID data.
-3. Optional, for the full dashboard: get the GRID data yourself as described in [Get the data](#get-the-data), then run `npm run tp -- batch --team "Cloud9 Kia"`.
-4. `npm run dev` and open http://127.0.0.1:5173/. Three demo series link to their public YouTube broadcasts in `data/vods.json`.
-
-Without step 3 the tests and the source still show the whole pipeline.
+The following instructions cover the optional dashboard for licensed match data. The synthetic demo and `npm test` work without it.
 
 ## Get the data
 
@@ -55,7 +50,7 @@ npm run tp -- batch --team "Cloud9 Kia"
 npm run dev
 ```
 
-Open [the local dashboard](http://127.0.0.1:5173/) at the address printed by Vite. Choose a series and game. The list starts in time order. **By impact** ranks the same set by score. The three demo series have broadcast metadata in `data/vods.json`. YouTube playback requires internet access. If the video drifts, pause at a visible game clock, enter the clock in seconds and click **Sync**. Replays can hide the live clock. The player adds completed pause durations to the game-start offset.
+Open [the local dashboard](http://127.0.0.1:5173/) at the address printed by Vite. Choose a series and game. The list starts in time order. **By impact** ranks the same set by score. Broadcast links and start offsets are in `data/vods.json`. Treat offsets marked `auto` as estimates. YouTube playback requires internet access. If the video drifts, pause at a visible game clock, enter the clock in seconds and click **Sync**. Replays can hide the live clock. The player adds completed pause durations to the game-start offset.
 
 ## Review a game
 
@@ -101,4 +96,4 @@ See the [JetBrains log](docs/JETBRAINS.md) and [AI workflow](docs/AI_WORKFLOW.md
 
 ### Opponent scouting
 
-Run `npm run scout` from the project directory with the licensed starter available. This indexes valid finished LoL games for every team under `../out/scout/`. Keep this local directory out of version control. Rebuild after changing detector rules. Open Patterns → Scouting and choose a team. The synthetic demo builds its own scouting data in memory. Broadcast links use measured anchors and pauses. A Local button opens the corresponding game clock position when video is missing.
+Run `npm run scout` from the project directory with the licensed starter available. This indexes valid finished LoL games for every team under `../out/scout/`. Keep this local directory out of version control. Rebuild after changing detector rules. Open **Scouting** in the top navigation and choose a team. The synthetic demo includes its own scouting data. Click a time to inspect the play on the game timeline. A **VOD** link opens the broadcast using its start offset and pauses. **Local** means no video is mapped.

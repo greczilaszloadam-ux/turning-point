@@ -2,7 +2,7 @@
 
 ## For judges
 
-**Try it in a browser.** Open the hosted demo if you have the link. Click **Skip tour**, then **Scouting**. With **Blue Demo** selected, expand **First Dragon** under **Macro profile** and click **08:10**. The game review opens at that capture. Select a nearby turning point to see why it ranked. All four games are fictional. Notes and tags stay in your browser.
+**Try it in a browser.** Open the hosted demo: https://greczilaszloadam-ux.github.io/turning-point/ Click **Skip tour**, then **Scouting**. With **Blue Demo** selected, expand **First Dragon** under **Macro profile** and click **08:10**. The game review opens at that capture. Select a nearby turning point to see why it ranked. All four games are fictional. Notes and tags stay in your browser.
 
 **Run it locally.** With Node.js 22.15+ and npm, run `npm ci` and then `npm run demo` in the project root. Open the URL Vite prints. No GRID download, video, account or API key is needed.
 

@@ -4,6 +4,7 @@ import {checkPath, checkContent} from '../scripts/guard.mjs';
 it('flags raw GRID files and generated output folders', () => {
   expect(checkPath('lol/events_3000378_grid.jsonl.zst')).toContain('raw data file type');
   expect(checkPath('out/3000378-points.json')).toContain('generated/output folder');
+  expect(checkPath('dist-demo/api/scout.json')).toContain('generated/output folder');
   expect(checkPath('src/detect.ts')).toEqual([]);
 });
 

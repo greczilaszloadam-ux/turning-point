@@ -7,6 +7,7 @@
     "batch:c9": "npm run tp -- batch --team \"Cloud9 Kia\"",
     "tp": "node dist/cli.js",
     "demo:data": "node --experimental-strip-types scripts/demo-data.ts",
+    "build:demo": "vite build --config web/vite.config.ts --mode demo",
     "demo": "npm run demo:data && vite --config web/vite.config.ts --mode demo",
     "dev": "vite --config web/vite.config.ts",
     "dev:vod": "vite --config spikes/vod-sync/vite.config.ts",

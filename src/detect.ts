@@ -40,7 +40,8 @@ function detectGame(g:GameTimeline):Point[]{
   let peak=0;
   const swings:Point[]=[];
   for(const [i,b] of gold.entries()){
-    if(peak*b.difference<0){
+    const changedLeader=(peak>0 && b.difference<0)||(peak<0 && b.difference>0);
+    if(changedLeader){
       if(Math.abs(peak)>=cfg.throwLead){
         const team=favored(b.difference);
         add('throw-comeback',b.second,team,Math.abs(peak-b.difference),

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {addPoint, loadSketch, norm, saveSketch, sketchKey, strokePath, type Stroke} from '../src/sketch.js';
+import {addPoint, loadSketch, momentSketchKey, norm, saveSketch, sketchKey, strokePath, type Stroke} from '../src/sketch.js';
 
 class Mem { m = new Map<string, string>(); getItem(k: string) { return this.m.get(k) ?? null } setItem(k: string, v: string) { this.m.set(k, v) } removeItem(k: string) { this.m.delete(k) } }
 
@@ -28,4 +28,10 @@ describe('drawing on the paused video', () => {
     s.setItem(key, '{oops');
     expect(loadSketch(s, key)).toEqual([]);
   });
+});
+
+it('separates same-second sketches while keeping the original key on the first event',()=>{
+  const points=['teamfight','ace'].map(type=>({type,gameClockSecond:950,team:'a'}));
+  expect(momentSketchKey('s',1,points[0],points)).toBe(sketchKey('s',1,950));
+  expect(momentSketchKey('s',1,points[1],points)).not.toBe(sketchKey('s',1,950));
 });

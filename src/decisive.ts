@@ -47,6 +47,9 @@ export function firstDecisiveMoment(
 
   const s = median3([...samples].sort((a, b) => a.t - b.t)).filter((x) => x.t >= ignoreBeforeS);
   if (s.length < 2 || s[s.length - 1].t < minGameS) return { t: null, kind: 'undetermined', momentId: null };
+  // A decisive gold lead must survive to the final sample.
+  const finish = s[s.length - 1].diff;
+  if (finish === 0) return { t: null, kind: 'undetermined', momentId: null };
 
   let lastNonPositive = -1;
   for (let i = 0; i < s.length; i++) if (s[i].diff <= -trailMargin) lastNonPositive = i;
@@ -54,14 +57,10 @@ export function firstDecisiveMoment(
   let t: number | null = null;
   let kind: DecisiveResult['kind'] = 'undetermined';
   if (lastNonPositive >= 0) {
-    if (lastNonPositive < s.length - 1) {
-      const after = s.slice(lastNonPositive + 1);
-      t = (after.find((x) => x.diff >= minLead) ?? after[0]).t;
-      kind = 'comeback';
-    } else {
-      // Winner was behind on gold at the end (base race, backdoor): say so instead of looking like missing data.
-      return { t: null, kind: 'behind-win', momentId: null };
-    }
+    if (finish < 0) return { t: null, kind: 'behind-win', momentId: null };
+    const ahead = s.slice(lastNonPositive + 1).filter(x => x.diff > 0);
+    t = (ahead.find(x => x.diff >= minLead) ?? ahead[0]).t;
+    kind = 'comeback';
   } else {
     // Never behind: first time the lead reached steadyLead, else half of it (early surrender at a modest lead).
     const x = s.find((v) => v.diff >= steadyLead) ?? s.find((v) => v.diff >= steadyLead / 2);

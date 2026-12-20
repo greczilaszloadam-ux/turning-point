@@ -38,3 +38,14 @@ export function saveSketch(store: Store | undefined, key: string, strokes: Strok
   if (strokes.length) store.setItem(key, JSON.stringify(strokes.map(s => ({...s, points: s.points.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)])}))));
   else store.removeItem(key);
 }
+
+type Identity={gameClockSecond:number;type:string;team?:string};
+// Keep existing keys for unique timestamps and the first moment at a shared second.
+export function momentSketchKey(series:string,game:number,selected:Identity|null,points:Identity[]){
+  const second=selected?.gameClockSecond??0;
+  const base=sketchKey(series,game,second);
+  if(!selected)return base;
+  const first=points.find(p=>p.gameClockSecond===second);
+  return first&&first.type===selected.type&&first.team===selected.team&&second!==0
+    ?base:base+':'+selected.type+':'+(selected.team??'-');
+}

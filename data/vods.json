@@ -95,8 +95,8 @@
     "gameNumber": 1,
     "youtubeUrl": "https://www.youtube.com/watch?v=HK3AN671WX0",
     "gameStartVideoSecond": 7752,
-    "confidence": "high",
-    "offsetConfidence": "high"
+    "confidence": "user",
+    "offsetConfidence": "user"
   },
   {
     "seriesId": "3000378",

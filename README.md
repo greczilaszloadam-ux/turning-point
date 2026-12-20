@@ -2,6 +2,16 @@
 
 ## For judges
 
+If you have the hosted demo link, open it in a browser. Choose Stomp, Comeback or Throw. All four games are fictional. Notes and tags stay in that browser.
+
+### Build the static demo
+
+With dependencies installed, run `npm run build:demo` from the project root. Serve the contents of `dist-demo/` from any static web host, including a subdirectory such as `/turning-point/`. For a local check, run `npx vite preview --outDir dist-demo` and open the printed URL. The demo reads ten JSON files built from the committed synthetic fixtures. It needs no API server or GRID files.
+
+The Playwright suite (`npm run e2e`) serves the build at `/turning-point/` with Vite preview and checks all ten JSON responses. For a repository already configured for Pages, the **Deploy synthetic judge demo** workflow runs only on manual dispatch. It publishes only `dist-demo/`. Pushing a commit never starts this workflow.
+
+### Run the demo locally
+
 Use Node 22.15+ and run `npm ci` followed by **`npm run demo`**. Open the local URL printed by Vite. No GRID download, account, API key or video is needed.
 
 The SYNTHETIC dashboard offers Stomp, Comeback and Throw (two games). Try the Comeback fight around 29:30, select a moment and open Review mode. All players, positions, gold totals and events are fictional. The generator reads only [the scenario specification](docs/DEMO_SCENARIOS.md). Run `npm run demo:data` to recreate the three committed NDJSON files with the same seed. The regular loader and detector process those fixtures at startup. The separate `npm run dev` workflow below uses your local licensed dataset.

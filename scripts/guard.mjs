@@ -8,7 +8,7 @@ import {readFileSync, statSync} from 'node:fs';
 
 const git = (...args) => execFileSync('git', args, {encoding: 'utf8', maxBuffer: 64 << 20});
 const BAD_EXT = /\.(zst|jsonl|ndjson\.zst|parquet)$/i;
-const BAD_DIR = /(^|\/)(out|dist|node_modules|stl-hackathon-2026-grid-starter)\//;
+const BAD_DIR = /(^|\/)(out|dist|dist-demo|node_modules|stl-hackathon-2026-grid-starter)\//;
 const MAX_BYTES = 1 << 20;
 // Our own synthetic fixture is allowed to look like the feed.
 const ALLOW_PAYLOAD = new Set(['test/fixture.ndjson', 'scripts/guard.mjs']);

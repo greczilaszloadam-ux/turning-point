@@ -10,7 +10,7 @@ const [weights]=Object.values(import.meta.glob('../../src/winprob-model.json',{e
 const clock=(s:number)=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 const TICK=250;
 
-type Props={game:Game;points:Moment[];teams:Record<string,string>;exit:()=>void;onSeek?:(second:number)=>void};
+type Props={game:Game;points:Moment[];teams:Record<string,string>;exit:()=>void;onSeek?:(moment:Moment)=>void};
 export function Replay({game,points,teams,exit,onSeek}:Props){
   const dialog=useRef<HTMLDialogElement>(null);
   const [second,setSecond]=useState(0),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState<number>(SPEEDS[1]);
@@ -44,7 +44,7 @@ export function Replay({game,points,teams,exit,onSeek}:Props){
       <p className="sr-only" aria-live="polite">{f.fresh?clock(f.fresh.gameClockSecond)+' '+f.fresh.reason:''}</p>
       <h3>Turning points so far ({f.revealed.length})</h3>
       <ol>{[...f.revealed].reverse().map((m,i)=><li key={m.type+m.gameClockSecond+i} className={m===f.fresh?'fresh':''}>
-        <strong>{clock(m.gameClockSecond)}</strong> {m.reason} {onSeek&&<button onClick={()=>{setPlaying(false);onSeek(m.gameClockSecond)}}>Watch</button>}</li>)}</ol>
+        <strong>{clock(m.gameClockSecond)}</strong> {m.reason} {onSeek&&<button onClick={()=>{setPlaying(false);onSeek(m)}}>Watch</button>}</li>)}</ol>
       {!f.revealed.length&&<p>No turning point yet. Press Play or skip ahead.</p>}
     </div>
     <div className="replay-controls">

@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {CHECKPOINTS,perspective,sharedPaths,snapshot,type Side} from './compare.js';
 import type {Game,Moment,Timeline} from './model.js';
 import {clock} from './playlist.js';
+import {readApi} from './api.js';
 import './replay.css';
 
 type Option={seriesId:string;gameNumber:number;label:string};
@@ -17,7 +18,7 @@ export function Compare({current,options,defaultTeam,exit}:Props){
   useEffect(()=>{
     if(!choice)return;
     const [id,n]=choice.split('/');let live=true;setOther(null);setError('');
-    Promise.all([fetch('/api/series/'+id).then(r=>r.json() as Promise<Timeline>),fetch('/api/points/'+id).then(r=>r.json() as Promise<Moment[]>)])
+    Promise.all([readApi(`series/${id}`).then(r=>r.json() as Promise<Timeline>),readApi(`points/${id}`).then(r=>r.json() as Promise<Moment[]>)])
       .then(([t,p])=>{
         if(!live)return;
         const g=t.games.find(x=>x.gameNumber===Number(n));

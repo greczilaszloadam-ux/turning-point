@@ -5,7 +5,7 @@ import {describeGame,type Match} from '../src/patterns.js';
 import { defineConfig, type Plugin } from 'vite';
 import { readFile, writeFile } from 'node:fs/promises';
 import {userVod,upsertVod,youtubeId} from './src/vodStore.js';
-import {streamStart,liveAnchor} from '../src/vodAnchor.js';
+import {streamStart,streamEnd,liveAnchor} from '../src/vodAnchor.js';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,12 +29,12 @@ async function autoAnchor(url: URL) {
   const series = url.searchParams.get('series') ?? '';
   const game = url.searchParams.get('game') ?? '';
   if (!id || !/^\d+$/.test(series) || !/^\d$/.test(game)) return { anchor: null, reason: 'Missing video, series or game.' };
-  const row = csvRows(await readFile(resolve(starterDir(), 'meta/games.csv'), 'utf8')).find(r => r.series_id === series && r.game_number === game);
+  const row = csvRows(await readFile(resolve(starterDir(), 'meta/games.csv'), 'utf8')).find(r => r.title==='lol' && r.series_id===series && r.game_number===game && r.session_valid==='True');
   if (!row?.started_at) return { anchor: null, reason: 'GRID has no start time for this game.' };
-  const page = await fetch('https://www.youtube.com/watch?v=' + id, { headers: { 'accept-language': 'en' } }).then(r => r.ok ? r.text() : '').catch(() => '');
+  const page = await fetch('https://www.youtube.com/watch?v=' + id, { signal: AbortSignal.timeout(10000), headers: { 'accept-language': 'en' } }).then(r => r.ok ? r.text() : '').catch(() => '');
   const stream = streamStart(page);
   if (!stream) return { anchor: null, reason: 'This video is not a live-stream archive, so its start time is unknown.' };
-  const anchor = liveAnchor(row.started_at, stream);
+  const anchor = liveAnchor(row.started_at, stream, undefined, streamEnd(page));
   return anchor === null ? { anchor: null, reason: 'This game does not fall inside this broadcast.' } : { anchor };
 }
 const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer(server) {
@@ -48,7 +48,7 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
         if (!/^\d+$/.test(row.seriesId) || !Number.isInteger(row.gameNumber) || row.gameNumber < 1 || row.gameNumber > 9) throw Error('bad game');
         if (row.gameStartVideoSecond !== null && !(Number.isFinite(row.gameStartVideoSecond) && row.gameStartVideoSecond >= 0)) throw Error('bad start');
         const file = resolve(project, 'data/vods.json');
-        const list = JSON.parse(await readFile(file, 'utf8').catch(() => '[]'));
+        const list = JSON.parse(await readFile(file, 'utf8'));
         await writeFile(file, JSON.stringify(upsertVod(list, row), null, 2) + '\n');
         res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(row));
       } catch { res.statusCode = 400; res.end('Invalid video'); }
@@ -93,13 +93,32 @@ async function syntheticApi():Promise<Plugin>{
   }
   data.set('/scout',scout);
   data.set('/patterns',{summary:{failedSeries:0},matches});
-  return {name:'synthetic-only',configureServer(server){
-    server.middlewares.use('/api',(req,res)=>{
-      const key=new URL(req.url??'/','http://localhost').pathname;
-      if(!data.has(key)){res.writeHead(404).end();return}
-      res.setHeader('content-type','application/json');
-      res.end(JSON.stringify(data.get(key)));
-    });
-  }};
+  return {
+    name:'synthetic-only',
+    generateBundle(){
+      // Emit only the routes built above from the three reviewed synthetic fixtures.
+      for(const [key,value] of data){
+        this.emitFile({type:'asset',fileName:'api'+key+'.json',source:JSON.stringify(value)});
+      }
+    },
+    configureServer(server){
+      server.middlewares.use('/api',(req,res)=>{
+        const key=new URL(req.url??'/','http://localhost').pathname;
+        if(!data.has(key)){res.writeHead(404).end();return}
+        res.setHeader('content-type','application/json');
+        res.end(JSON.stringify(data.get(key)));
+      });
+    }
+  };
 }
-export default defineConfig(async ({mode})=>({ root: here, plugins: [mode==='demo'?await syntheticApi():localDataApi], server: { host: '127.0.0.1', fs: { allow: [project] } } }));
+export default defineConfig(async ({mode})=>{
+  const demo=mode==='demo';
+  return {
+    root:here,
+    base:demo?'./':'/',
+    publicDir:demo?false as const:'public',
+    plugins:[demo?await syntheticApi():localDataApi],
+    build:demo?{outDir:resolve(project,'dist-demo'),emptyOutDir:false}:undefined,
+    server:{host:'127.0.0.1',fs:{allow:[project]}}
+  };
+});

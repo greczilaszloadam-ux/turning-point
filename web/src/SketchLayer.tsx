@@ -8,7 +8,7 @@ export function Sketch({storageKey,onStart}:{storageKey:string;onStart?:()=>void
   const [strokes,setStrokes]=useState<Stroke[]>([]),[draft,setDraft]=useState<Stroke|null>(null);
   const [size,setSize]=useState({w:640,h:360});
   const store=typeof localStorage==='undefined'?undefined:localStorage;
-  useEffect(()=>{setStrokes(loadSketch(store,storageKey));setDraft(null)},[storageKey]);
+  useEffect(()=>{setStrokes(loadSketch(store,storageKey));setDraft(null);setOn(false)},[storageKey]);
   useEffect(()=>{
     const el=box.current;if(!el)return;
     const measure=()=>setSize({w:el.clientWidth||640,h:el.clientHeight||360});
@@ -20,6 +20,7 @@ export function Sketch({storageKey,onStart}:{storageKey:string;onStart?:()=>void
     <svg ref={box} className={on?'sketch drawing':'sketch'} role="img" aria-label={strokes.length+' drawings on this moment'}
       onPointerDown={e=>{if(!on)return;(e.target as Element).setPointerCapture?.(e.pointerId);setDraft({kind,color,points:[at(e)]})}}
       onPointerMove={e=>{if(draft)setDraft({...draft,points:draft.kind==='arrow'?[draft.points[0],at(e)]:addPoint(draft.points,at(e))})}}
+      onPointerCancel={()=>setDraft(null)}
       onPointerUp={()=>{if(draft&&draft.points.length>1)commit([...strokes,draft]);setDraft(null)}}>
       {[...strokes,...(draft?[draft]:[])].map((s,i)=><path key={i} d={strokePath(s,size.w,size.h)} stroke={s.color} strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round"/>)}
     </svg>

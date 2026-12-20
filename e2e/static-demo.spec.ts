@@ -33,6 +33,9 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   await expect(button('Scouting')).toHaveAttribute('aria-pressed','true');
   await expect(page.getByRole('heading',{name:'Blue Demo · 4 games'})).toBeVisible();
   await expect(page.getByLabel('Fearless Draft')).toContainText('champions are locked');
+  // The AI prep pack is shown only after its fact check passes against the numbers on the page.
+  await expect(page.locator('.prep-pack')).toContainText('Ban plan');
+  await expect(page.locator('.prep-check')).toContainText('Nothing unmeasured');
   await button('Game review').click();
   await expect(page.locator('button.moment-row')).toHaveCount(10);
   await expect(page.locator('#series')).toHaveValue('101');
@@ -61,7 +64,7 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   await expect(page.locator('button.moment-row')).toHaveCount(10);
   await expect(page.locator('.plot-mark')).toHaveCount(10);
   expect([...files].sort()).toEqual([
-    'patterns','points/101','points/102','points/103','scout',
+    'briefs','patterns','points/101','points/102','points/103','scout',
     'series/101','series/102','series/103','teams','vods'
   ].map(key=>'api/'+key+'.json'));
   expect(failures).toEqual([]);

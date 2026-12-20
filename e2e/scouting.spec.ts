@@ -91,14 +91,14 @@ test('downloads the selected opponent as a printable brief',async({page})=>{
   await expect(page.locator('tr').filter({hasText:'First Dragon'}).locator('td')).toHaveText(['First Dragon','','0 / 4','0%']);
   await expect(page.locator('header')).toContainText('Red side 1 W / 2 L');
   await expect(page.locator('body')).toContainText('Vespera');
-  await expect(page.locator('h2')).toHaveText([/^Draft/,/^Macro/,/^Film to watch/]);
+  await expect(page.locator('h2')).toHaveText([/^Prep pack/,/^Draft/,/^Macro/,/^Film to watch/]);
   await moonwell.locator('summary').click();
   const target=page.getByRole('link',{name:/103 G2/}).first();
   await expect(target).toHaveAttribute('href',/\?series=103&game=2$/);
   const href=await target.getAttribute('href');
   for(const format of ['A4','Letter']){
     const pdf=await page.pdf({format});
-    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,format).toBeLessThanOrEqual(2);
+    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,format).toBeLessThanOrEqual(3);
   }
   await page.goto(href!);
   await expect(page.getByRole('group',{name:'Game 2 champions'})).toContainText('Moonwell');

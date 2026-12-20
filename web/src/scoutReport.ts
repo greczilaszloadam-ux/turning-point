@@ -1,5 +1,8 @@
 import {esc,printDocument} from './share.js';
 import {clock} from './playlist.js';
+import {ratings} from './ratings.js';
+import type {Brief,Evidence} from './brief.js';
+export {ratings};
 import {clipLabel,opponent,percentage,reviewPath,signedGold,type ScoutSummary} from './scouting.js';
 
 /* Two data colours, validated for colour-blind separation and contrast on white:
@@ -34,6 +37,8 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 td.bar{width:42%}
 .reads{margin:6px 0 0;padding-left:18px}.reads li{margin:3px 0}
 .note{font-size:11px;color:${MUTED}}
+.prep h3{margin-top:12px}
+.prep-headline{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.35;margin:2px 0 8px}
 .fearless{margin-top:12px;padding:8px 10px;background:#f4f2ee;border-left:3px solid ${INK}}
 .legend{display:flex;gap:14px;font-size:11px;color:${MUTED};margin:2px 0 6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -63,33 +68,6 @@ footer{border-top:1px solid ${INK};margin-top:22px;padding-top:6px;display:flex;
 
 const clamp=(n:number)=>Math.max(0,Math.min(100,Math.round(n)));
 const share=(r:{count:number;total:number})=>r.total?100*r.count/r.total:null;
-
-/**
- * Four plain-language ratings on a 0-100 scale, where 50 means even.
- * Each one is a share of games (or a gold average) so a reader can check it against the tables below.
- */
-export function ratings(s:ScoutSummary){
-  const gold15=s.macro.gold.find(r=>r.minute===15);
-  const objectiveTotals=s.firsts.reduce((a,r)=>({count:a.count+r.count,total:a.total+r.total}),{count:0,total:0});
-  const rows=[
-    {key:'early',name:'Early game',value:gold15?.average==null?null:clamp(50+gold15.average/60),
-      basis:gold15?.average==null?'No gold data at 15 minutes.':
-        'Average gold difference at 15:00 is '+signedGold(gold15.average)+' over '+gold15.total+' games. ±3,000 gold maps to 100 or 0.'},
-    {key:'objectives',name:'Objective control',value:share(objectiveTotals)==null?null:clamp(share(objectiveTotals)!),
-      basis:objectiveTotals.total?'Took '+objectiveTotals.count+' of '+objectiveTotals.total+' first dragons, heralds and grubs.':'No recorded first objectives.'},
-    {key:'closing',name:'Closing games',value:share(s.macro.ahead)==null?null:clamp(share(s.macro.ahead)!),
-      basis:s.macro.ahead.total?'Won '+s.macro.ahead.count+' of '+s.macro.ahead.total+' games when ahead at 15 minutes.':'Never ahead at 15 minutes in this sample.'},
-    {key:'resilience',name:'Comeback threat',value:share(s.macro.rallies)==null?null:clamp(share(s.macro.rallies)!),
-      basis:s.macro.rallies.total?'Won '+s.macro.rallies.count+' of '+s.macro.rallies.total+' games after falling 3,000 gold behind.':'Never fell 3,000 gold behind in this sample.'}
-  ];
-  const known=rows.filter(r=>r.value!==null) as (typeof rows[number]&{value:number})[];
-  const overall=known.length?clamp(known.reduce((a,r)=>a+r.value,0)/known.length):null;
-  const verdict=overall===null?'Not enough data':overall>=65?'Dangerous opponent':overall>=50?'Solid opponent':overall>=35?'Beatable opponent':'Weak opponent';
-  const sorted=[...known].sort((a,b)=>b.value-a.value);
-  const reading=sorted.length>1?'Strongest: '+sorted[0].name.toLowerCase()+' ('+sorted[0].value+'). Weakest: '+
-    sorted.at(-1)!.name.toLowerCase()+' ('+sorted.at(-1)!.value+').':'';
-  return {rows,overall,verdict,reading};
-}
 
 /** A thin horizontal bar with an optional reference tick (for example at 50%). */
 function meter(value:number|null,{color=BLUE,tick=50,width=240}={}){
@@ -132,7 +110,7 @@ function goldChart(rows:ScoutSummary['macro']['gold']){
 const rateRow=(r:{name:string;count:number;total:number},color=BLUE)=>`<tr><td>${esc(r.name)}</td>
 <td class="bar">${meter(share(r)===null?null:clamp(share(r)!),{color,width:110})}</td><td>${r.count} / ${r.total}</td><td>${percentage(r.count,r.total)}</td></tr>`;
 
-export function htmlScouting(s:ScoutSummary,synthetic:boolean,appUrl?:string,scope=''){
+export function htmlScouting(s:ScoutSummary,synthetic:boolean,appUrl?:string,scope='',prep?:{brief:Brief;evidence:Evidence}){
   const home=appUrl&&/^https?:\/\//i.test(appUrl)?appUrl:undefined;
   const champion=(name:string)=>{
     const games=s.picked.get(name);
@@ -171,6 +149,7 @@ ${s.small?'<p class="note">Small sample · Fewer than 8 games. Treat every numbe
 </section>
 ${s.habits.length?`<h3 style="margin-top:14px">What to expect</h3><ul class="reads">${s.habits.map(h=>'<li>'+esc(h)+'</li>').join('')}</ul>`:''}
 
+${prep?prepSection(prep.brief,prep.evidence):''}
 <section><h2>Draft<small>Picks and bans by ${esc(s.team)}</small></h2>
   <div class="grid2"><div>
     <h3>Highest presence</h3>
@@ -205,4 +184,16 @@ ${s.habits.length?`<h3 style="margin-top:14px">What to expect</h3><ul class="rea
 </section>
 
 <footer><span>Turning Point · Macro scouting &amp; draft prep</span><span>${synthetic?'Fictional games':'Local analysis · Keep private'}</span></footer>`);
+}
+
+function prepSection(b:Brief,e:Evidence){
+  const list=(items:string[],tag='ul')=>'<'+tag+' class="reads">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</'+tag+'>';
+  const film=b.film.filter(f=>e.clips[f.clip]).map(f=>'<li><b>'+esc(e.clips[f.clip].game+' · '+e.clips[f.clip].clock)+'</b> '+esc(f.watchFor)+'</li>').join('');
+  return `<section class="prep"><h2>Prep pack<small>Written by an AI agent from these numbers · every figure checked</small></h2>
+  <p class="prep-headline">${esc(b.headline)}</p>
+  <div class="grid2"><div><h3>How they win</h3>${list(b.howTheyWin)}</div><div><h3>How they lose</h3>${list(b.howTheyLose)}</div></div>
+  <div class="grid2"><div><h3>Ban plan</h3><ol class="reads">${b.draft.bans.map(x=>'<li><b>'+esc(x.champion)+'</b> · '+esc(x.why)+'</li>').join('')}</ol><p class="note">${esc(b.draft.note)}</p></div>
+  <div><h3>Film to watch</h3><ol class="reads">${film}</ol></div></div>
+  <h3>This week in practice</h3>${list(b.practice,'ol')}
+  <p class="note">${esc(b.generatedBy)} · ${esc(b.generatedAt)}. The app measures; the agent interprets. A fact check rejects any figure, champion or game clock not found in the data.</p></section>`;
 }

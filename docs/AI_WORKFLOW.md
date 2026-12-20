@@ -29,6 +29,17 @@ At that snapshot, the [VOD list](../data/vods.json) held 76 game starts across 2
 
 WebStorm 2026.3 ships JetBrains Air, which runs coding agents inside the IDE. We added the Codex and Junie agents there and signed Junie in with the owner's JetBrains account on the free Junie Lite tier. Junie then wrote [`web/test/scout-filter-edges.test.ts`](../web/test/scout-filter-edges.test.ts): five edge cases for the Scouting filters (a team with no games, more requested series than exist, a patch the team never played, two series on the same date, and the empty filter label). It created only that file. Claude reviewed it, and the full suite passed with 141 Vitest tests.
 
+## AI prep pack
+
+The app measures; an AI agent interprets. This is the one job in Turning Point that needs a language model: turning dozens of counts into a plan a coach can use this week.
+
+1. `npm run brief -- --team "<team>"` builds an evidence pack from the scouting numbers (record, threat rating, draft, gold, objectives, habits, Fearless locks, ranked clips) and writes it with the agent prompt to `out/brief/`.
+2. An agent (Claude, or Codex in JetBrains Air) writes a prep pack as JSON: headline, how they win, how they lose, ban plan, film to watch, practice drills.
+3. `npm run brief -- --check <file> --save` runs the fact guard in [web/src/brief.ts](../web/src/brief.ts). Every number and game clock must appear in the evidence, every champion must be one the evidence names, and every film entry must point at a real clip. A failing pack is rejected with the reasons.
+4. The app checks the pack again when it shows it. If the numbers change, the pack is hidden instead of going stale.
+
+Packs are written ahead of time and stored as JSON, so the hosted demo and the local app never call a model at runtime and cost nothing to run. The two demo packs in [web/briefs/demo.json](../web/briefs/demo.json) were written by Claude Opus 5.5 from the synthetic evidence and pass the same check in [web/test/brief.test.ts](../web/test/brief.test.ts). Packs for real teams stay in `out/` with the other licensed outputs.
+
 ## What we would do differently
 
 We would keep a public decision log in the repository from day one instead of relying on private Jira tickets, and add regression snapshots of the batch output earlier, so detector changes are caught before manual review.

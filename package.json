@@ -13,7 +13,8 @@
     "dev:vod": "vite --config spikes/vod-sync/vite.config.ts",
     "pretp": "tsc -p tsconfig.cli.json",
     "guard": "node scripts/guard.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "brief": "tsx scripts/brief.ts"
   },
   "dependencies": {
     "lucide-react": "0.468.0",

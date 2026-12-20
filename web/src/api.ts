@@ -1,4 +1,4 @@
-type Route='teams'|'vods'|'patterns'|'scout'|`series/${string}`|`points/${string}`;
+type Route='teams'|'vods'|'patterns'|'scout'|'briefs'|`series/${string}`|`points/${string}`;
 
 // Keep the dev API intact. Static hosts serve real files relative to index.html.
 export function readApi(route:Route){

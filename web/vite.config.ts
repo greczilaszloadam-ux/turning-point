@@ -68,6 +68,8 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
       if (url.pathname === '/vod-anchor') payload = JSON.stringify(await autoAnchor(url).catch(() => ({ anchor: null, reason: 'Automatic start failed. Use Sync instead.' })));
       else if (url.pathname === '/vods') payload = await readFile(resolve(project, 'data/vods.json'), 'utf8');
       else if (url.pathname === '/scout') payload=await readScout('index.json');
+      // AI prep packs written ahead of time by an agent and checked by scripts/brief.ts. Local only.
+      else if (url.pathname === '/briefs') payload=await readFile(resolve(project,'out/brief/briefs.json'),'utf8').catch(()=>'{}');
       else if (url.pathname === '/patterns') payload=await readFile(resolve(workspace,'out/batch-Cloud9-Kia.json'),'utf8');
       else if (url.pathname === '/teams') payload = JSON.stringify(teamsFromCsv(await readFile(resolve(process.env.STL_DATA_DIR ?? resolve(workspace, 'stl-hackathon-2026-grid-starter'), 'meta/teams.csv'), 'utf8')));
       else {
@@ -102,6 +104,8 @@ async function syntheticApi():Promise<Plugin>{
     for(const g of timeline.games)matches.push(describeGame(info,g,points,'Blue Demo'));
   }
   data.set('/scout',scout);
+  // Prep packs for the two fictional teams, checked against the evidence by web/test/brief.test.ts.
+  data.set('/briefs',JSON.parse(await readFile(resolve(project,'web/briefs/demo.json'),'utf8')));
   data.set('/patterns',{summary:{failedSeries:0},matches});
   return {
     name:'synthetic-only',

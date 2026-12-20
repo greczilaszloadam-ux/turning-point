@@ -1,4 +1,7 @@
-import React,{useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
+import {PrepPack} from './PrepPack.js';
+import {checkBrief,evidence,knownChampions,type Brief} from './brief.js';
+import {readApi} from './api.js';
 import type {ScoutGame} from '../../src/scout.js';
 import {clipLabel,filterGames,filterLabel,opponent,percentage,reviewPath,scout,signedGold,teamPatches,type Jump} from './scouting.js';
 import type {Vod} from './model.js';
@@ -20,9 +23,16 @@ export function Scout({games,vods,anchors,pick}:Props){
   const scoped=useMemo(()=>filterGames(games,team,{lastSeries,patch}),[games,team,lastSeries,patch]);
   const s=useMemo(()=>scout(scoped,team,vods,anchors),[scoped,team,vods,anchors]);
   const {count,firsts,trends,macro}=s;
+  const [briefs,setBriefs]=useState<Record<string,Brief>>({});
+  useEffect(()=>{readApi('briefs').then(r=>r.ok?r.json():{}).then(setBriefs).catch(()=>setBriefs({}))},[]);
+  const known=useMemo(()=>knownChampions(games),[games]);
+  // Prep packs describe the full sample, so they show only without filters.
+  const brief=!lastSeries&&!patch?briefs[team]:undefined;
+  const pack=useMemo(()=>brief?evidence(s,scoped):null,[brief,s,scoped]);
   function exportReport(){
     const slug=team.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'team';
-    downloadMarkdown(htmlScouting(s,import.meta.env.MODE==='demo',location.href,filterLabel({lastSeries,patch})),'scouting-report-'+slug+'.html','text/html');
+    downloadMarkdown(htmlScouting(s,import.meta.env.MODE==='demo',location.href,filterLabel({lastSeries,patch}),
+      brief&&pack&&checkBrief(brief,pack,known).ok?{brief,evidence:pack}:undefined),'scouting-report-'+slug+'.html','text/html');
   }
   const championButton=(name:string)=>s.picked.has(name)
     ?<button className="champion-link" aria-haspopup="dialog" onClick={()=>choose(name)}>{name}</button>
@@ -65,6 +75,7 @@ export function Scout({games,vods,anchors,pick}:Props){
         <strong>{percentage(wins,total)}</strong>
       </div>)}
     </div>
+    {brief&&pack&&<PrepPack brief={brief} evidence={pack} known={known} clips={s.clips} open={c=>pick({game:c.game,fact:{type:c.type,at:c.at}})}/>}
     {s.fearless&&<p className="fearless-band" aria-label="Fearless Draft">{s.fearless}</p>}
     {s.small&&<p role="status">Small sample · Fewer than 8 games. Check the examples before drawing conclusions.</p>}
 

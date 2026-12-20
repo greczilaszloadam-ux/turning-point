@@ -14,7 +14,8 @@
     "pretp": "tsc -p tsconfig.cli.json",
     "guard": "node scripts/guard.mjs",
     "e2e": "playwright test",
-    "brief": "tsx scripts/brief.ts"
+    "brief": "tsx scripts/brief.ts",
+    "brief:local": "tsx scripts/brief-local.ts"
   },
   "dependencies": {
     "lucide-react": "0.468.0",

@@ -102,3 +102,17 @@ test('downloads the selected opponent as one printable page',async({page})=>{
   await page.goto(href!);
   await expect(page.getByRole('group',{name:'Game 2 champions'})).toContainText('Moonwell');
 });
+
+test('recent-series and patch filters narrow the scouting sample',async({page})=>{
+  await page.getByRole('button',{name:'Scouting',exact:true}).click();
+  const strip=page.getByRole('group',{name:'Sample and record'});
+  await expect(strip).toContainText('3 series · 4 games');
+  await page.getByLabel('Recent series').selectOption('1');
+  await expect(strip).toContainText('1 series ·');
+  await page.getByLabel('Recent series').selectOption('0');
+  const patch=page.getByLabel('Patch');
+  const first=await patch.locator('option').nth(1).getAttribute('value');
+  await patch.selectOption(first!);
+  await expect(strip.getByText('Patch range')).toContainText(first!);
+  await expect(strip).not.toContainText('4 games');
+});

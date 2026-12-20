@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import type {ScoutGame} from '../../src/scout.js';
-import {clipLabel,opponent,percentage,reviewPath,scout,signedGold,type Jump} from './scouting.js';
+import {clipLabel,filterGames,opponent,percentage,reviewPath,scout,signedGold,teamPatches,type Jump} from './scouting.js';
 import type {Vod} from './model.js';
 import {clock,type Anchors} from './playlist.js';
 import {htmlScouting} from './scoutReport.js';
@@ -14,7 +14,11 @@ export function Scout({games,vods,anchors,pick}:Props){
   const [expanded,expand]=useState(false);
   const teams=useMemo(()=>[...new Set(games.flatMap(g=>g.teams))].sort(),[games]);
   const team=chosen||(teams.includes('Cloud9 Kia')?'Cloud9 Kia':teams[0]);
-  const s=useMemo(()=>scout(games,team,vods,anchors),[games,team,vods,anchors]);
+  const [lastSeries,setLast]=useState(0);
+  const [patch,setPatch]=useState('');
+  const patches=useMemo(()=>teamPatches(games,team),[games,team]);
+  const scoped=useMemo(()=>filterGames(games,team,{lastSeries,patch}),[games,team,lastSeries,patch]);
+  const s=useMemo(()=>scout(scoped,team,vods,anchors),[scoped,team,vods,anchors]);
   const {count,firsts,trends,macro}=s;
   function exportReport(){
     const slug=team.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'team';
@@ -43,7 +47,13 @@ export function Scout({games,vods,anchors,pick}:Props){
   return <section className="patterns scout-page">
     <div className="filters">
       <div><div className="eyebrow">OPPONENT SCOUTING</div><h2>{team} · {count} games</h2></div>
-      <select aria-label="Scout team" value={team} onChange={e=>{select(e.target.value);expand(false);choose('')}}>{teams.map(t=><option key={t}>{t}</option>)}</select>
+      <select aria-label="Scout team" value={team} onChange={e=>{select(e.target.value);setPatch('');expand(false);choose('')}}>{teams.map(t=><option key={t}>{t}</option>)}</select>
+      <select aria-label="Recent series" value={lastSeries} onChange={e=>{setLast(Number(e.target.value));choose('')}}>
+        <option value={0}>All series</option>{[1,3,5,10].map(n=><option key={n} value={n}>{n===1?"Latest series":"Last "+n+" series"}</option>)}
+      </select>
+      <select aria-label="Patch" value={patch} onChange={e=>{setPatch(e.target.value);choose('')}}>
+        <option value="">All patches</option>{patches.map(p=><option key={p} value={p}>Patch {p}</option>)}
+      </select>
       <button className="scout-export" onClick={exportReport}>Scouting report ↓</button>
     </div>
     <div className="brief-strip" role="group" aria-label="Sample and record">

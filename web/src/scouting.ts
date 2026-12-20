@@ -173,3 +173,22 @@ export function scout(games:ScoutGame[],team:string,vods:Vod[],anchors:Anchors={
     small:group.length<MIN_GAMES,firsts,timing,comeback,top,...pool,trends};
 }
 export type ScoutSummary=ReturnType<typeof scout>;
+
+export type ScoutFilter={lastSeries?:number;patch?:string};
+/** Keep the team's most recent N series and/or one patch. Dates sort newest first; ties keep input order. */
+export function filterGames(games:ScoutGame[],team:string,{lastSeries,patch}:ScoutFilter={}){
+  let group=games.filter(g=>g.teams.includes(team));
+  if(patch)group=group.filter(g=>g.patch===patch);
+  if(lastSeries&&lastSeries>0){
+    const latest=new Map<string,string>();
+    for(const g of group)if((latest.get(g.seriesId)??'')<g.date)latest.set(g.seriesId,g.date);
+    const keep=new Set([...latest].sort((a,b)=>b[1].localeCompare(a[1])).slice(0,lastSeries).map(([id])=>id));
+    group=group.filter(g=>keep.has(g.seriesId));
+  }
+  return group;
+}
+export function teamPatches(games:ScoutGame[],team:string){
+  return [...new Set(games.filter(g=>g.teams.includes(team)).map(g=>g.patch).filter(Boolean))]
+    .sort((a,b)=>b.localeCompare(a,'en',{numeric:true}));
+}
+

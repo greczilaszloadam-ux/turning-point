@@ -12,14 +12,16 @@ const game=(seriesId:string,gameNumber:number,date:string,draft:Record<string,st
 describe('Fearless Draft band',()=>{
   it('lists champions both teams used in the latest series only',()=>{
     const games=[
-      game('old',1,'2026-01-01T10:00:00Z',{Blue:['Ahri'],Red:['Zed']}),
+      game('old',1,'2026-01-01T10:00:00Z',{Blue:['Ahri','Vi'],Red:['Zed']}),
+      game('old',2,'2026-01-01T11:00:00Z',{Blue:['Ahri','Kalista'],Red:['Zed']}),
       game('new',2,'2026-02-01T11:00:00Z',{Blue:['Orianna','Vi'],Red:['Azir']}),
       game('new',1,'2026-02-01T10:00:00Z',{Blue:['Vi',' Jinx '],Red:['Lee Sin']})
     ];
     const f=fearless(games,'Blue')!;
     expect(f).toMatchObject({seriesId:'new',opponent:'Red',date:'2026-02-01',games:2});
+    expect(f.open).toEqual(['Ahri','Kalista']);
     expect(f.used).toEqual(['Azir','Jinx','Lee Sin','Orianna','Vi']);
-    expect(fearlessLine(f)).toBe('Fearless Draft: after 2 games vs Red (2026-02-01), 5 champions are locked for the rest of that series: Azir, Jinx, Lee Sin, Orianna, Vi.');
+    expect(fearlessLine(f)).toBe('Fearless Draft: after 2 games vs Red (2026-02-01), 5 champions are locked for the rest of that series: Azir, Jinx, Lee Sin, Orianna, Vi. Most played picks still open: Ahri, Kalista.');
   });
 
   it('handles no games and series without draft data',()=>{

@@ -170,7 +170,7 @@ export function scout(games:ScoutGame[],team:string,vods:Vod[],anchors:Anchors={
     .slice(0,5).map(h=>({...h,url:broadcast(h,vods,anchors)}));
   return {team,count:group.length,wins,losses,from:dates[0],to:dates.at(-1),patch,
     series:new Set(group.map(g=>g.seriesId)).size,macro,presence,picked,habits:habits.slice(0,5),clips,
-    small:group.length<MIN_GAMES,firsts,timing,comeback,top,...pool,trends};
+    small:group.length<MIN_GAMES,fearless:fearlessLine(fearless(group,team)),firsts,timing,comeback,top,...pool,trends};
 }
 export type ScoutSummary=ReturnType<typeof scout>;
 
@@ -209,12 +209,18 @@ export function fearless(games:ScoutGame[],team:string){
   const series=group.filter(g=>g.seriesId===latest.seriesId).sort((a,b)=>a.gameNumber-b.gameNumber);
   const used=new Set<string>();
   for(const g of series)for(const t of g.teams)for(const name of lineup(g,t))used.add(name);
+  // The team's most played champions (all games in scope) that the latest series has not locked yet.
+  const played=new Map<string,number>();
+  for(const g of group)for(const name of lineup(g,team))played.set(name,(played.get(name)??0)+1);
+  const open=[...played].filter(([name])=>!used.has(name))
+    .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3).map(([name])=>name);
   return {seriesId:latest.seriesId,opponent:opponent(latest,team),date:latest.date.slice(0,10),
-    games:series.length,used:[...used].sort((a,b)=>a.localeCompare(b))};
+    games:series.length,used:[...used].sort((a,b)=>a.localeCompare(b)),open};
 }
 export function fearlessLine(f:ReturnType<typeof fearless>){
   if(!f)return '';
   if(!f.used.length)return 'Fearless Draft: no recorded picks in the latest series vs '+f.opponent+'.';
   return 'Fearless Draft: after '+f.games+(f.games===1?' game':' games')+' vs '+f.opponent+' ('+f.date+'), '+
-    f.used.length+' champions are locked for the rest of that series: '+f.used.join(', ')+'.';
+    f.used.length+' champions are locked for the rest of that series: '+f.used.join(', ')+'.'+
+    (f.open.length?' Most played picks still open: '+f.open.join(', ')+'.':'');
 }

@@ -106,7 +106,11 @@ it('exports only the selected side, escapes names and limits the printed pool to
  const report=htmlScouting(scout([game,g],team,[]),false);
  expect(report).toContain('Red &amp; &lt;script&gt;');
  expect(report).toContain('&lt;img src=x&gt;');
- expect(report).not.toMatch(/<script|<img|Hidden|Zebra|Synthetic demo/);
+ // The Fearless line lists both teams' picks on purpose; everything else shows only the selected side.
+ const fearlessLine=report.match(/<p class="fearless">(.*?)<\/p>/)?.[1]??'';
+ expect(fearlessLine).toContain('Hidden');
+ expect(fearlessLine).not.toMatch(/<img/);
+ expect(report.replace(fearlessLine,'')).not.toMatch(/<script|<img|Hidden|Zebra|Synthetic demo/);
  expect(report).toContain('1 W / 0 L');
  expect(report).toContain('2026-03-02');
  expect(report).toContain('Small sample');

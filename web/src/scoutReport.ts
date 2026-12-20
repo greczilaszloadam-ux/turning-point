@@ -17,6 +17,7 @@ th,td{text-align:right;border-bottom:1px solid #bbb;padding:3px 2px}
 th:first-child,td:first-child{text-align:left}
 thead th{border-bottom:1px solid #444}
 .notes,footer,.hint{font-size:.86em}
+.fearless{border-left:3px solid #7c5cff;padding-left:.5em}
 ul{padding-left:17px}
 footer{border-top:1px solid;margin-top:8px;padding-top:4px}
 a,summary{color:inherit;text-decoration:underline;cursor:pointer}
@@ -67,6 +68,7 @@ export function htmlScouting(s:ScoutSummary,synthetic:boolean,appUrl?:string,sco
         ${table(['Side','Wins','Rate'],s.trends.sides.map(r=>metric({name:r.side==='blue'?'Blue side':'Red side',count:r.wins,total:r.total})))}
       </div>
       ${s.small?'<p class="notes">Small sample · Fewer than 8 games.</p>':''}
+      ${s.fearless?'<p class="fearless">'+esc(s.fearless)+'</p>':''}
     </header>
     <h2>Draft tendencies</h2>
     <div class="columns"><div><h3>Highest presence</h3>

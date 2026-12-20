@@ -20,7 +20,7 @@ Blue Demo banned Sunforge in all four games and opened with Starfall twice. Clic
 
 | Inspect a turning point | Take the report to draft prep |
 | --- | --- |
-| In **Comeback**, open **Why this moment?** for the 29:28 teamfight. Red Demo traded one death for four kills. | Choose **Scouting report ↓** to download a one-page summary of the selected team. Print the HTML or save it as a PDF. |
+| In **Comeback**, open **Why this moment?** for the 29:28 teamfight. Red Demo traded one death for four kills. | Choose **Scouting report ↓** to download a two-page brief on the selected team: a 0–100 threat rating with its four parts, draft and macro charts, and the film to watch. Print the HTML or save it as a PDF. |
 | [![Why panel with the teamfight rule, players and gold change at 29:28](docs/img/turning-point-why.png)](docs/img/turning-point-why.png) | [![Printable scouting report for Blue Demo with side win rates, bans and first picks](docs/img/analyst-report.png)](docs/img/analyst-report.png) |
 
 ## Features
@@ -28,7 +28,7 @@ Blue Demo banned Sunforge in all four games and opened with Starfall twice. Clic
 **Scout**
 * **Scouting view (opens first):** an opponent's highest-presence champions (picks and bans), comfort picks by role, first picks per side, blue and red side win rates, gold difference at 10/15/20 minutes, first objectives, habits with "X of Y games" counts and the highest-impact plays to review.
 * **Fearless Draft band:** one line listing every champion already played by either team in the opponent's latest series, so you can see what is locked for the next game.
-* **Printable scouting report:** one page (A4 or Letter) for draft prep, saved from the browser as PDF.
+* **Printable scouting report:** a two-page A4 brief for draft prep. It opens with a 0–100 threat rating split into early game, objective control, closing and comeback threat, each explained in one sentence, then draft and gold charts and the film to watch. Save it from the browser as PDF.
 * **Search and compare:** search across games and compare two games on one gold-difference scale with 10/15/20/25-minute checkpoints.
 
 **Review**
@@ -138,7 +138,7 @@ See the [JetBrains log](docs/JETBRAINS.md) and [AI workflow](docs/AI_WORKFLOW.md
 
 ### Opponent scouting
 
-Select **Scouting**, choose an opponent and click **Scouting report ↓**. Open the downloaded HTML and use **Print → Save as PDF** for a one-page brief. Select an underlined champion in the app or HTML to see that team's games with the pick. Keep the app running for game review links. Keep licensed reports local.
+Select **Scouting**, choose an opponent and click **Scouting report ↓**. Open the downloaded HTML and use **Print → Save as PDF** for a two-page brief. Select an underlined champion in the app or HTML to see that team's games with the pick. Keep the app running for game review links. Keep licensed reports local.
 
 - **Draft.** Presence counts games in which the team picked or banned a champion. The champion pool shows wins and losses for active picks only. First picks use the team's earliest recorded choice on each side. Comfort picks use the most played champion in each role, with ties sorted by name. Roles are estimated from items and early lane positions. Each role's count excludes uncertain assignments. The demo uses [fictional lineups and roles](scripts/demo-drafts.ts).
 - **Macro.** Positive gold means the selected team led. Each average uses the last filtered sample at or before the checkpoint, up to 30 seconds old. Ties and missing samples are excluded from ahead and behind win rates. Throws are losses among games with a lead of at least 3,000 gold. Comebacks are wins among games with a deficit of at least 3,000. First-objective rates use games with a recorded first capture.

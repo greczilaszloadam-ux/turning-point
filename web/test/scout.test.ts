@@ -130,3 +130,24 @@ it('prioritizes pause-adjusted clips and caps examples at three',()=>{
  expect(r.firsts[0].examples[0].url).toContain('t=136');
  expect(r.comeback.count).toBe(8);expect(r.small).toBe(false);
 });
+
+describe('scouting report ratings',()=>{
+ it('turns shares and gold into 0-100 ratings with a plain verdict',async()=>{
+  const {ratings}=await import('../src/scoutReport.js');
+  const s={macro:{gold:[{minute:10,average:0,total:2},{minute:15,average:1500,total:2},{minute:20,average:null,total:0}],
+    ahead:{name:'a',count:1,total:2},rallies:{name:'r',count:0,total:0}},
+    firsts:[{name:'First Dragon',count:3,total:4},{name:'First Herald',count:0,total:0}]} as any;
+  const r=ratings(s);
+  expect(r.rows.map(x=>x.value)).toEqual([75,75,50,null]);
+  expect(r.overall).toBe(67);
+  expect(r.verdict).toBe('Dangerous opponent');
+  expect(r.reading).toBe('Strongest: early game (75). Weakest: closing games (50).');
+  expect(r.rows[3].basis).toContain('Never fell 3,000 gold behind');
+ });
+ it('reports no rating without data',async()=>{
+  const {ratings}=await import('../src/scoutReport.js');
+  const r=ratings({macro:{gold:[],ahead:{count:0,total:0},rallies:{count:0,total:0}},firsts:[]} as any);
+  expect(r.overall).toBeNull();
+  expect(r.verdict).toBe('Not enough data');
+ });
+});

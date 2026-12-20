@@ -13,10 +13,20 @@ export function streamStart(html: string): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** VOD second where the game starts, or null when the result is not plausible (0 to 12 h). */
-export function liveAnchor(gameStartedAt: string, stream: Date, lead = BROADCAST_LEAD_SECONDS): number | null {
+/** Stream end from a YouTube watch page (liveBroadcastDetails.endTimestamp), or null. */
+export function streamEnd(html: string): Date | null {
+  const m = html.match(/"liveBroadcastDetails"\s*:\s*\{[^}]*?"endTimestamp"\s*:\s*"([^"]+)"/);
+  if (!m) return null;
+  const d = new Date(m[1]);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** VOD second where the game starts, or null when the result is not plausible
+ *  (before the stream, after its end, or more than 12 h in). */
+export function liveAnchor(gameStartedAt: string, stream: Date, lead = BROADCAST_LEAD_SECONDS, end: Date | null = null): number | null {
   const started = new Date(gameStartedAt).getTime();
   if (Number.isNaN(started)) return null;
+  if (end && started >= end.getTime()) return null;
   const anchor = Math.round((started - stream.getTime()) / 1000 + lead);
   return anchor >= 0 && anchor <= 12 * 3600 ? anchor : null;
 }

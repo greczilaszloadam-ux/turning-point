@@ -12,7 +12,13 @@ export function Scout({games,vods,pick}:{games:ScoutGame[];vods:Vod[];pick:(x:Ju
   const teams=[...new Set(games.flatMap(g=>g.teams))].sort();
   const team=chosen||(teams.includes('Cloud9 Kia')?'Cloud9 Kia':teams[0]);
   const summary=scout(games,team,vods);
-  const {count,small,firsts,timing,comeback,top,recorded,champions}=summary;
+  const {count,small,firsts,timing,comeback,top,recorded,champions,trends}=summary;
+  const choices=(title:string,rows:typeof trends.bans)=>rows.length>0&&<div>
+    <h3>{title}</h3>
+    <ol aria-label={title}>{rows.map(row=><li key={row.name}>
+      <span>{row.name}</span><strong>{row.count} / {row.total}</strong>
+    </li>)}</ol>
+  </div>;
   function exportReport(){
     const slug=team.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'team';
     downloadMarkdown(htmlScouting(summary,import.meta.env.MODE==='demo'),'scouting-report-'+slug+'.html','text/html');
@@ -36,6 +42,19 @@ export function Scout({games,vods,pick}:{games:ScoutGame[];vods:Vod[];pick:(x:Ju
       <button className="scout-export" onClick={exportReport} title="Download one-page HTML to print or save as PDF">Scouting report ↓</button>
     </div>
     {small&&<p role="status"><strong>Small sample · Fewer than 8 games.</strong> Check the examples before drawing conclusions.</p>}
+    <div className="scout-overview">
+    <section className="card draft-trends" aria-labelledby="trends-heading">
+      <h2 id="trends-heading">Draft tendencies</h2>
+      <div className="side-rates">{trends.sides.map(({side,rate,wins,total})=>
+        <div key={side} className={'rate-'+side}>
+          <span>{side==='blue'?'Blue':'Red'} side win rate</span>
+          <div><strong>{rate===null?'—':rate+'%'}</strong> {total?wins+'W / '+(total-wins)+'L':'No games'}</div>
+        </div>)}</div>
+      <div className="draft-lists">{choices('Most banned',trends.bans)}{choices('First picks',trends.openings)}</div>
+      {trends.bans.length+trends.openings.length>0
+        ?<p>Games with each choice / games recorded. First picks are {team}’s opening selections.</p>
+        :<p>Draft order unavailable. Rebuild the scouting index to check for picks and bans.</p>}
+    </section>
     {recorded>0&&<section className="card champion-pool" aria-labelledby="pool-heading">
       <h2 id="pool-heading">Champion pool</h2>
       <p>Most played by {team} · Champion records available for {recorded} of {count} games.</p>
@@ -49,6 +68,7 @@ export function Scout({games,vods,pick}:{games:ScoutGame[];vods:Vod[];pick:(x:Ju
         {expanded?'Show top 5':'Show all '+champions.length+' champions'}
       </button>}
     </section>}
+    </div>
     <p>Select a time to inspect the local timeline. Up to three examples per stat, with linked broadcasts first. Local means no mapped video.</p>
     <h2>First objectives</h2><p>Share of games with a recorded first capture of each objective.</p>
     <div className="stats">{firsts.map(metric)}</div>

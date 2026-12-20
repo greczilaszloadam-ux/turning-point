@@ -2,6 +2,7 @@ import {createReadStream} from 'node:fs';
 import {createZstdDecompress} from 'node:zlib';
 import {createInterface} from 'node:readline';
 import {nearbyPlayers} from './presence.js';
+import type {DraftIndex} from './draft.js';
 import {basename} from 'node:path';
 import type {Envelope,SeriesTimeline,GameTimeline,Mark,Entity} from './types.js';
 
@@ -16,7 +17,7 @@ function actorMarks(actor?:Entity){
   return mark(state?.game?.position??state?.position,state?.name??actor?.id,state?.teamId);
 }
 
-export async function loadSeries(path:string):Promise<SeriesTimeline>{
+export async function loadSeries(path:string,drafts?:DraftIndex):Promise<SeriesTimeline>{
   const games=new Map<string,GameTimeline>(),clockByGame=new Map<string,number>(),lastSampleAt=new Map<string,number>();
   let currentGameId='';
   const src=createReadStream(path);
@@ -37,6 +38,11 @@ export async function loadSeries(path:string):Promise<SeriesTimeline>{
         }
       }
       const states:any[]=ev.seriesState?.games??[];
+      if(drafts&&ev.includesFullState){
+        for(const state of states){
+          if(state?.id&&Array.isArray(state.draftActions))drafts.record(state.id,state.draftActions);
+        }
+      }
       const sg=states.find(x=>x?.id===currentGameId)??states.at(-1);
       const id=sg?.id??currentGameId;
       if(sg?.id && typeof sg.clock?.currentSeconds==='number'){

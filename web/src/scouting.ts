@@ -31,6 +31,30 @@ function championPool(games:ScoutGame[],team:string){
   const champions=[...records.values()].sort((a,b)=>b.games-a.games||a.name.localeCompare(b.name));
   return {recorded,champions};
 }
+function draftTrends(games:ScoutGame[],team:string){
+  const sides=['blue','red'].map(side=>{
+    const known=games.filter(g=>g.sides?.[team]===side&&g.teams.includes(g.winner));
+    const wins=known.filter(g=>g.winner===team).length;
+    return {side,wins,total:known.length,rate:known.length?Math.round(100*wins/known.length):null};
+  });
+  const rank=(get:(g:ScoutGame)=>string[])=>{
+    const counts=new Map<string,number>();
+    let total=0;
+    for(const g of games){
+      const names=new Set(get(g).map(name=>name.trim()).filter(Boolean));
+      if(!names.size)continue;
+      total++;
+      for(const name of names)counts.set(name,(counts.get(name)??0)+1);
+    }
+    const rows=[...counts].map(([name,count])=>({name,count,total}))
+      .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)).slice(0,3);
+    return rows;
+  };
+  const bans=rank(g=>g.selections?.[team]?.bans??[]);
+  const openings=rank(g=>[g.selections?.[team]?.firstPick??'']);
+  return {sides,bans,openings};
+}
+
 export function broadcast({game:g,at}:Hit,vods:Vod[]){
   const v=matchingVod(vods,g.seriesId,g.gameNumber);
   if(!v?.youtubeUrl||v.gameStartVideoSecond==null)return;
@@ -61,6 +85,6 @@ export function scout(games:ScoutGame[],team:string,vods:Vod[]){
   const losses=group.filter(g=>g.winner!==team&&g.teams.includes(g.winner)).length;
   const dates=group.map(g=>g.date.slice(0,10)).filter(Boolean).sort();
   return {team,count:group.length,wins,losses,from:dates[0],to:dates.at(-1),
-    small:group.length<MIN_GAMES,firsts,timing,comeback,top,...championPool(group,team)};
+    small:group.length<MIN_GAMES,firsts,timing,comeback,top,...championPool(group,team),trends:draftTrends(group,team)};
 }
 export type ScoutSummary=ReturnType<typeof scout>;

@@ -1,4 +1,5 @@
 import {scoutGame,type ScoutGame} from '../src/scout.js';
+import {demoDraft} from '../scripts/demo-drafts.js';
 import {loadSeries} from '../src/load.js';
 import {detectMoments} from '../src/detect.js';
 import {describeGame,type Match} from '../src/patterns.js';
@@ -12,6 +13,12 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const project = resolve(here, '..');
 const workspace = resolve(project, '..');
+// Read the project-local index first. Prior installs can still use their older scouting cache.
+const readScout=(name:string)=>readFile(resolve(project,'out/scout',name),'utf8')
+  .catch((e:NodeJS.ErrnoException)=>{
+    if(e.code!=='ENOENT')throw e;
+    return readFile(resolve(workspace,'out/scout',name),'utf8');
+  });
 const teamsFromCsv = (csv: string) => csv.split(/\r?\n/).slice(1).filter(Boolean).map(row => {
   const cells = row.match(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)?.map(cell => cell.replace(/^,/, '').replace(/^"|"$/g, '').replace(/""/g, '"')) ?? [];
   return { title: cells[0], id: cells[1], name: cells[2] };
@@ -60,7 +67,7 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
       let payload: string;
       if (url.pathname === '/vod-anchor') payload = JSON.stringify(await autoAnchor(url).catch(() => ({ anchor: null, reason: 'Automatic start failed. Use Sync instead.' })));
       else if (url.pathname === '/vods') payload = await readFile(resolve(project, 'data/vods.json'), 'utf8');
-      else if (url.pathname === '/scout') payload=await readFile(resolve(workspace,'out/scout/index.json'),'utf8');
+      else if (url.pathname === '/scout') payload=await readScout('index.json');
       else if (url.pathname === '/patterns') payload=await readFile(resolve(workspace,'out/batch-Cloud9-Kia.json'),'utf8');
       else if (url.pathname === '/teams') payload = JSON.stringify(teamsFromCsv(await readFile(resolve(process.env.STL_DATA_DIR ?? resolve(workspace, 'stl-hackathon-2026-grid-starter'), 'meta/teams.csv'), 'utf8')));
       else {
@@ -68,7 +75,7 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
         if (!match) { res.statusCode = 404; res.end('Not found'); return; }
         const name = match[1] === 'series' ? `${match[2]}.json` : `${match[2]}-points.json`;
         payload = await readFile(resolve(workspace,'out',name),'utf8')
-          .catch(()=>readFile(resolve(workspace,'out/scout',name),'utf8'));
+          .catch(()=>readScout(name));
       }
       res.setHeader('content-type', 'application/json; charset=utf-8');
       res.setHeader('cache-control', 'no-store');
@@ -88,7 +95,10 @@ async function syntheticApi():Promise<Plugin>{
     data.set('/series/'+id,timeline);
     data.set('/points/'+id,points);
     const info={seriesId:id,date:'2026-01-0'+(104-Number(id)),opponent:'Red Demo',tournament:title};
-    for(const g of timeline.games)scout.push(scoutGame(info,g,points,{'Blue Demo':'blue','Red Demo':'red'}));
+    for(const g of timeline.games){
+      const {sides,draft,selections}=demoDraft(id,g.gameNumber);
+      scout.push(scoutGame(info,g,points,sides,'',draft,selections));
+    }
     for(const g of timeline.games)matches.push(describeGame(info,g,points,'Blue Demo'));
   }
   data.set('/scout',scout);

@@ -20,7 +20,7 @@ footer{border-top:1px solid #7396ac;padding-top:8px}
 @media print{main{gap:5mm;margin:5mm 0}td,th{padding:1.5mm 0.5mm}}
 `;
 
-function metrics(title:string,note:string,rows:ScoutSummary['firsts']){
+function metrics(title:string,note:string,rows:Pick<ScoutSummary['firsts'][number],'name'|'count'|'total'>[]){
   const body=rows.map(({name,count,total})=>
     `<tr><th scope="row">${esc(name)}</th><td>${count} / ${total}</td><td>${total?Math.round(count/total*100)+'%':'—'}</td></tr>`
   ).join('');
@@ -31,6 +31,9 @@ function metrics(title:string,note:string,rows:ScoutSummary['firsts']){
 
 /** Bounded aggregate tables only. No raw events, video requests or external assets. */
 export function htmlScouting(s:ScoutSummary,synthetic:boolean){
+  const sides=s.trends.sides.map(r=>({name:r.side==='blue'?'Blue side':'Red side',count:r.wins,total:r.total}));
+  const choices=[...s.trends.bans.slice(0,2).map(r=>({...r,name:'Ban · '+r.name})),
+    ...s.trends.openings.slice(0,2).map(r=>({...r,name:'First · '+r.name}))];
   const dates=s.from&&s.to?' · '+esc(s.from===s.to?s.from:s.from+' – '+s.to):'';
   const picks=s.champions.slice(0,5).map(c=>
     `<tr><th scope="row">${esc(c.name)}</th><td>${c.games}</td><td>${c.wins}</td><td>${c.losses}</td></tr>`
@@ -42,6 +45,8 @@ export function htmlScouting(s:ScoutSummary,synthetic:boolean){
       ${s.small?'<p class="warning">Small sample · Fewer than 8 games. Review the plays before drawing conclusions.</p>':''}
     </header>
     <main>
+      ${metrics('Side win rates','Wins / games with a recorded side.',sides)}
+      ${choices.length?metrics('Draft tendencies','Team bans and opening picks / recorded games.',choices):'<section><h2>Draft tendencies</h2><p>No recorded draft choices.</p></section>'}
       ${metrics('First objectives','Games with a recorded first capture.',s.firsts)}
       <section><h2>Champion pool</h2>${picks?`
         <p>Most played · Records for ${s.recorded} of ${s.count} games.</p>

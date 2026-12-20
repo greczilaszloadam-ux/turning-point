@@ -4,10 +4,11 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {metadata,starter} from './metadata.js';
 import {loadSeries} from '../src/load.js';
+import {DraftIndex} from '../src/draft.js';
 import {detectMoments} from '../src/detect.js';
 import {scoutGame,type ScoutGame} from '../src/scout.js';
 
-const dir=resolve('../out/scout');
+const dir=resolve('out/scout');
 await mkdir(dir,{recursive:true});
 const count=3;
 const part=Number(process.argv[2]);
@@ -35,7 +36,8 @@ if(Number.isNaN(part)){
     if(!/^\d+$/.test(id))throw Error('Invalid series id');
     const valid=rows.filter(x=>x.series_id===id);
     if(!valid.length)continue;
-    const series=await loadSeries(resolve(starter,'lol/events_'+id+'_grid.jsonl.zst'));
+    const drafts=new DraftIndex();
+    const series=await loadSeries(resolve(starter,'lol/events_'+id+'_grid.jsonl.zst'),drafts);
     series.games=series.games.filter(g=>valid.some(x=>x.game_id===g.gameId));
     for(const g of series.games){
       const x=valid.find(a=>a.game_id===g.gameId)!;
@@ -47,7 +49,8 @@ if(Number.isNaN(part)){
     for(const g of series.games){
       const x=valid.find(a=>a.game_id===g.gameId)!;
       games.push(scoutGame({seriesId:id,date:r.scheduled_start,tournament:r.event,opponent:x.team2_name},g,points,
-        {[x.team1_name]:x.team1_side,[x.team2_name]:x.team2_side},x.patch,rosters.get(g.gameId)));
+        {[x.team1_name]:x.team1_side,[x.team2_name]:x.team2_side},x.patch,rosters.get(g.gameId),
+        drafts.forGame(g.gameId,g.teamNames!)));
     }
     if(series.games.length!==valid.length)throw Error('Incomplete series '+id);
     await writeFile(resolve(dir,id+'.json'),JSON.stringify(series));

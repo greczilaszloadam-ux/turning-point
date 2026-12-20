@@ -31,10 +31,14 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   await expect(page.locator('footer')).toContainText('SYNTHETIC');
   await expect(page.locator('button.moment-row')).toHaveCount(10);
   await expect(page.locator('#series')).toHaveValue('101');
+  await expect(page.getByRole('group',{name:'Game 1 champions'})).toContainText('Starfall');
   await button('Patterns').click();
   await expect(page.getByRole('heading',{name:'2 wins / 2 losses'})).toBeVisible();
   await button('Scouting').click();
   await expect(page.getByRole('heading',{name:'Blue Demo · 4 games'})).toBeVisible();
+  await expect(page.getByRole('row',{name:'Emberlyn 2 2 0'})).toBeVisible();
+  await expect(page.getByRole('list',{name:'Most banned'})).toContainText('Sunforge');
+  await expect(page.getByRole('list',{name:'First picks'})).toContainText('Starfall');
   await button('Search').click();
   await expect(page.getByText('40 moments · 0 linked')).toBeVisible();
   await button('Game review').click();
@@ -44,6 +48,7 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   await button('Close').click();
   await page.locator('#series').selectOption('103');
   await page.getByRole('button',{name:/^Game 2/}).click();
+  await expect(page.getByRole('group',{name:'Game 2 champions'})).toContainText('Cloudhorn');
   await expect(page.locator('button.moment-row')).toHaveCount(10);
   await expect(page.locator('.plot-mark')).toHaveCount(10);
   expect([...files].sort()).toEqual([

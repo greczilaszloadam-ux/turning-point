@@ -8,6 +8,17 @@
 
 **Build for a static host.** After `npm ci`, run `npm run build:demo` and serve `dist-demo/` over HTTP. The demo needs no API server.
 
+### Inside the synthetic demo
+
+Blue Demo banned Sunforge in all four games and opened with Starfall twice. Switch teams in **Scouting** to compare the opponent’s choices and results on each side.
+
+[![Scouting shows Blue Demo’s draft tendencies, champion pool and first objectives](docs/img/scouting.png)](docs/img/scouting.png)
+
+| Inspect a turning point | Take the report to draft prep |
+| --- | --- |
+| In **Comeback**, open **Why this moment?** for the 29:28 teamfight. Red Demo traded one death for four kills. | Choose **Scouting report ↓** to download a one-page summary of the selected team. Print the HTML or save it as a PDF. |
+| [![Why panel with the teamfight rule, players and gold change at 29:28](docs/img/turning-point-why.png)](docs/img/turning-point-why.png) | [![Printable scouting report for Blue Demo with side win rates, bans and first picks](docs/img/scouting-report.png)](docs/img/scouting-report.png) |
+
 ## Demo details
 
 ### Build the static demo
@@ -98,6 +109,8 @@ See the [JetBrains log](docs/JETBRAINS.md) and [AI workflow](docs/AI_WORKFLOW.md
 
 Select **Scouting**, choose an opponent and click **Scouting report ↓**. Open the downloaded HTML and use **Print → Save as PDF** for a one-page summary. The report includes the team's record, first objectives, decisive phases, comeback wins and top turning points. Keep reports from licensed matches local.
 
-When active rosters are available, the champion pool ranks champions by games played and shows team wins and losses for each. The report includes the five most played. Game review shows both lineups. Bans and incomplete draft attempts do not count as appearances. The synthetic demo contains no champion picks.
+When active rosters are available, the champion pool ranks champions by games played and shows team wins and losses for each. The report includes the five most played. Game review shows both lineups. Bans and incomplete draft attempts do not count as appearances. The demo uses [fictional lineups](scripts/demo-drafts.ts) for all four games.
 
-Run `npm run scout` from the project directory with the licensed starter available. This indexes valid finished LoL games for every team under `../out/scout/`. Keep this local directory out of version control. Rebuild after changing detector rules. Open **Scouting** in the top navigation and choose a team. The synthetic demo includes its own scouting data. Click a time to inspect the play on the game timeline. A **VOD** link opens the broadcast using its start offset and pauses. **Local** means no video is mapped.
+**Draft tendencies** compares wins on each side and ranks the selected team's bans and opening picks. The first pick is that team's earliest champion selection by draft sequence, even if the other team picked first overall. Counts use games with recorded choices. Side win rates use games with a known side and result.
+
+Run `npm run scout` from the project directory with the licensed starter available. This indexes valid finished LoL games for every team under the ignored `out/scout/` directory. Rebuild older indexes to include draft order and bans. Open **Scouting** in the top navigation and choose a team. The synthetic demo includes its own scouting data. Click a time to inspect the play on the game timeline. A **VOD** link opens the broadcast using its start offset and pauses. **Local** means no video is mapped.

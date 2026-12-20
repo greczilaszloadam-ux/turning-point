@@ -36,6 +36,23 @@ it('does not infer picks or losses from missing drafts or unknown results',()=>{
  expect(result.recorded).toBe(0);
  expect(result.champions).toEqual([]);
 });
+it('uses known results per side and counts only the selected team’s recorded choices',()=>{
+ const games:ScoutGame[]=[
+   {...g,sides:{Red:'blue',Blue:'red'},selections:{
+     Red:{firstPick:'Hill',bans:['Rain','Rain','Frost']},Blue:{firstPick:'Sea',bans:['Star']}}},
+   {...g,sides:{Red:'red'},winner:'Blue',selections:{Red:{firstPick:'Sky',bans:['Rain']}}},
+   {...g,sides:{Red:'blue'},winner:'Blue',selections:{Red:{firstPick:'Sky',bans:[]}}},
+   {...g,sides:{Red:'red'},winner:''},g
+ ];
+ const trends=scout(games,'Red',[]).trends;
+ expect(trends.sides).toEqual([{side:'blue',wins:1,total:2,rate:50},{side:'red',wins:0,total:1,rate:0}]);
+ expect(trends.bans).toEqual([{name:'Rain',count:2,total:2},{name:'Frost',count:1,total:2}]);
+ expect(trends.openings).toEqual([{name:'Sky',count:2,total:3},{name:'Hill',count:1,total:3}]);
+ const noData=scout([g],'Blue',[]).trends;
+ expect(noData.sides.every(s=>s.rate===null)).toBe(true);
+ expect(noData.bans).toEqual([]);
+ expect(noData.openings).toEqual([]);
+});
 it('exports only the selected side, escapes names and limits the printed pool to five',()=>{
  const team='Red & <script>';
  const game={...g,teams:['Blue',team],winner:team,date:'2026-03-02',draft:{

@@ -25,6 +25,10 @@ Before local commits we run `npm run guard`, `npm run typecheck`, `npm test` and
 
 At that snapshot, the [VOD list](../data/vods.json) held 76 game starts across 26 Cloud9 series. Of these, 61 starts across 22 series in 2026 carried the `auto` label. Those are estimates. The [scouting tests](../web/test/scout.test.ts) exercise team picks, bans, role comfort, first picks by side and broadcast links without contacting YouTube.
 
+## JetBrains Air and Junie (20 December 2026)
+
+WebStorm 2026.3 ships JetBrains Air, which runs coding agents inside the IDE. We added the Codex and Junie agents there and signed Junie in with the owner's JetBrains account on the free Junie Lite tier. Junie then wrote [`web/test/scout-filter-edges.test.ts`](../web/test/scout-filter-edges.test.ts): five edge cases for the Scouting filters (a team with no games, more requested series than exist, a patch the team never played, two series on the same date, and the empty filter label). It created only that file. Claude reviewed it, and the full suite passed with 141 Vitest tests.
+
 ## What we would do differently
 
 We would keep a public decision log in the repository from day one instead of relying on private Jira tickets, and add regression snapshots of the batch output earlier, so detector changes are caught before manual review.

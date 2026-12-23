@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
+import {Jungle} from './Jungle.js';
 import {PrepPack} from './PrepPack.js';
 import {checkBrief,evidence,knownChampions,type Brief} from './brief.js';
 import {readApi} from './api.js';
@@ -173,6 +174,8 @@ export function Scout({games,vods,anchors,pick}:Props){
         <div className="stats">{[...s.timing,s.comeback,...s.top].map(metric)}</div>
       </details>
     </section>
+
+    <Jungle games={scoped} team={team} pick={pick}/>
 
     <section aria-labelledby="habits-heading">
       <div className="section-head"><h2 id="habits-heading">Habits and film</h2><p>Counted over {count} games · highest-impact plays from either team</p></div>

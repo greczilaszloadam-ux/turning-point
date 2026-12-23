@@ -4,7 +4,7 @@ These rules apply to every Junie (and JetBrains Air) session in this repository.
 
 ## Data and licence
 - GRID match data has a hackathon-only licence. Never commit raw GRID files, per-event extracts or anything under `out/`.
-- Tests and the hosted demo use synthetic data only (`demo/*.ndjson`, fictional champions).
+- Tests and the hosted demo use synthetic data (`demo/*.ndjson`, fictional champions) and the open-licence `data/public-drafts.json` only.
 - Run `npm run guard` before every commit. It must pass.
 
 ## Safety

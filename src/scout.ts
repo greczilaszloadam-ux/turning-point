@@ -1,7 +1,8 @@
 import {present} from './presence.js';
 import type {GameTimeline} from './types.js';
 import type {Point} from './detect.js';
-import type {DraftSummary} from './draft.js';
+import type {DraftStep,DraftSummary} from './draft.js';
+import type {JungleOpening} from './jungle.js';
 import type {RolePicks} from './roles.js';
 import {goldCurve} from './gold.js';
 import {THRESHOLDS} from './detect.js';
@@ -27,7 +28,7 @@ export function macroGold(g:GameTimeline){
   return result;
 }
 
-export function scoutGame(info:SeriesInfo,g:GameTimeline,points:Point[],sides:Record<string,string>={},patch="",draft:Record<string,string[]>={},selections:DraftSummary={},rolePicks:RolePicks={}){
+export function scoutGame(info:SeriesInfo,g:GameTimeline,points:Point[],sides:Record<string,string>={},patch="",draft:Record<string,string[]>={},selections:DraftSummary={},rolePicks:RolePicks={},steps:DraftStep[]=[],jungle:Record<string,JungleOpening>={}){
   const names=g.teamNames??{};
   const teams=Object.values(names);
   const match=describeGame({...info,opponent:teams[1]},g,points,teams[0]);
@@ -41,7 +42,7 @@ export function scoutGame(info:SeriesInfo,g:GameTimeline,points:Point[],sides:Re
     const {gameNumber,gameClockSecond,type,team,reason,score,goldBefore,goldAfter}=mine[i];
     return {...f,present:present(g,mine[i]),team:names[team??''],score,point:{gameNumber,gameClockSecond,type,team,reason,score,goldBefore,goldAfter}};
   });
-  return {...info,patch,draft,selections,rolePicks,macro:macroGold(g),gameNumber:g.gameNumber,gameId:g.gameId,teams,sides,winner:g.winner!,
+  return {...info,patch,draft,selections,rolePicks,steps,jungle,macro:macroGold(g),gameNumber:g.gameNumber,gameId:g.gameId,teams,sides,winner:g.winner!,
     duration:g.durationSeconds,pauses:g.pauses,first,events,decisive:match.decisive};
 }
 export type ScoutGame=ReturnType<typeof scoutGame>;

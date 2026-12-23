@@ -237,3 +237,5 @@
 }
 .app-shell section.scout-page :is(.draft-lists li,.clip-list>div){border-bottom:0}
 .app-shell section.scout-page .clip-list{border-bottom:1px solid var(--line)}
+.app-shell section.scout-page .jungle-map{width:100%;max-width:440px;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+.app-shell section.scout-page .jungle-map .ax{fill:#cfd0d3;font:4px Inter,system-ui,sans-serif}

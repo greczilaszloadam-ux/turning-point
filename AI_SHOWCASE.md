@@ -10,7 +10,7 @@ Several agents worked on the project, so they could check each other. These are 
 - **JetBrains Air**, inside WebStorm, ran **Junie** as a coding agent. We also connected Codex there.
 - **Claude and Codex** wrote most of the code. **Gemini** drafted edge cases, demo scenarios and interface text.
 
-Junie joined on 20 December, late in the build, and did one job. We describe that job at its real size.
+Junie joined on 20 December, late in the build, and did two jobs: a set of tests and one small feature. We describe them at their real size.
 
 ## The prompt that worked
 
@@ -23,6 +23,8 @@ It names the functions, the cases, one output file and a check to run. Junie wro
 The tests found no bug. They do pin down behavior that is easy to break, such as counting two series on the same date as two. When we opened a second Junie session in Air, it saw that the work was done and changed nothing.
 
 Afterwards we wrote the project's rules for agents into [.junie/guidelines.md](.junie/guidelines.md): never commit match data, never delete files, keep the analysis deterministic, and report which tests were added.
+
+With those rules in place, Junie got a feature on 29 December: a **Copy plan** button that turns the draft board into text for the team chat. One prompt named the output format, the files and the four tests we wanted. Junie delivered the [function](web/src/draftPlan.ts), the button and [the tests](web/test/draft-plan.test.ts) in under three minutes. Claude reviewed it, we kept the code unchanged, and Claude added a browser test that blocks the clipboard. The full prompt is in the [JetBrains log](docs/JETBRAINS.md#2026-12-29--junie-writes-a-feature).
 
 ## Bugs the agents caught
 

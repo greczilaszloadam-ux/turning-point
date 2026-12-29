@@ -2,7 +2,7 @@
 
 Turning Point is a scouting tool for League of Legends coaches. It finds habits in an opponent's games and links each one to the play behind it. One developer set the priorities and decided what to publish. AI agents wrote most of the code, tests and documents.
 
-Several agents worked on the project, so they could check each other. These are the moments where that mattered, including two results we threw away.
+Several agents worked on the project, so they could check each other. These are the moments where that mattered, including the reports we turned down.
 
 ## The setup
 
@@ -34,13 +34,9 @@ Afterwards we wrote the project's rules for agents into [.junie/guidelines.md](.
 
 **Bug reports that were wrong.** Gemini marked five of its 20 cases as the most important. Claude checked those five against the code. Two were not bugs, one was already handled, one was mostly covered by an existing rule, and one was a small limit we documented. We changed no code for them. The triage did turn up a real bug in another case: a video link could point to a time before the recording started ([`c253603`](https://github.com/greczilaszloadam-ux/turning-point/commit/c253603)).
 
-**Reading the game clock from the video.** To line up our data with a broadcast, Claude first tried text recognition on the clock in the picture. It read 11:25 as ":25". A wrong start time would send a coach to the wrong play, so we dropped the idea and removed the package. The app now compares the stream's published start time with the recorded start of the game. For Cloud9 against Shopify Rebellion on 12 September 2026, that gave second 6,091, the same as our hand measurement, and [a test](test/vodAnchor.test.ts) keeps it that way ([`67b1d40`](https://github.com/greczilaszloadam-ux/turning-point/commit/67b1d40)).
-
-**A prep pack that was true but useless.** The app can show a one-week plan for a coach, written ahead of time by an AI agent. We tried a small model running on our own PC. Its answers did not follow the required format, so we added a repair step. One answer then passed our fact check, but gave advice built on lines like "lost 0 of 1". We did not ship it. The two packs in the demo were written by Claude.
-
 ## The rule we would keep
 
-Code does the measuring, and AI only explains the result. Before a prep pack is shown, [a fact check](web/src/brief.ts) compares it with the measured data. Every number and game clock must appear there, every champion must belong to that team's data, and every film note must point to a real clip. [Its test](web/test/brief.test.ts) feeds in invented facts and expects answers like these:
+Code does the measuring, and AI only explains the result. The app can show a one-week prep pack for a coach, written ahead of time by an AI agent. Before a pack is shown, [a fact check](web/src/brief.ts) compares it with the measured data. Every number and game clock must appear there, every champion must belong to that team's data, and every film note must point to a real clip. [Its test](web/test/brief.test.ts) feeds in invented facts and expects answers like these:
 
 ```
 Figure 9 is not in the measured data.
@@ -48,7 +44,7 @@ Game clock 12:34 is not in the measured data.
 Film entry points at clip 42, which does not exist.
 ```
 
-The local model showed us the limit of this check. It can catch an invented number, but it can't tell whether the advice is any good. A person still has to read it.
+This check has a limit. It can catch an invented number, but it can't tell whether the advice is any good. A person still has to read it.
 
 ## Try it
 

@@ -12,33 +12,35 @@ It uses no language model and makes no network calls. It runs in the browser in 
 
 ## How we tested it
 
-The weights were fitted on GRID games before 1 January 2026 and tested on 442 later games. Every prediction used only games played before that draft. We tried ideas on late-2025 games first, so the 2026 games stayed out of those choices. One earlier run on the 2026 games, before we added the recent-form and same-series inputs, scored 36% in the first three.
+The weights are fitted on public [Leaguepedia](https://lol.fandom.com) drafts from 2025 (1,327 games from LCK, LEC, LTA and international events, after a 150-game warm-up) and tested on 641 LCS and LEC games from 2026. No GRID data goes into them, so they can ship in the hosted demo. Every prediction uses only games played before that draft.
+
+We chose the inputs on an earlier version fitted on GRID games, trying ideas on late-2025 games first. We ran that version on 2026 games twice: 36% in the first three before we added the recent-form and same-series inputs, 40% after. Refitting on public drafts changed neither the inputs nor that result.
 
 | Real next step was in the model's… | Model | Most popular champions |
 |---|---|---|
-| first guess | 18% | 10% |
+| first guess | 18% | 9% |
 | first three | **40%** | 23% |
-| first five | 53% | 33% |
+| first five | 53% | 32% |
 | first ten | 72% | 49% |
 
-First-three rate by phase: first bans 48%, first picks 35%, second bans 35%, second picks 38%.
-First-three rate for picks by game: G1 36%, G2 38%, G3 35%, G4 40% (180 picks), G5 30% (70 picks).
+First-three rate by phase: first bans 48%, first picks 36%, second bans 35%, second picks 38%.
+First-three rate for picks by game: G1 37%, G2 37%, G3 36%, G4 38% (250 picks), G5 33% (110 picks).
 
-**Win chance:** right in 64% of 442 games (Brier score 0.228; always saying 50% scores 0.25). Team form alone reaches 63%, so the champions add little. The app says this next to the number. Where the model gives a side 65% or more, it was right in 71% of 163 games.
+**Win chance:** right in 67% of 641 games (Brier score 0.220; always saying 50% scores 0.25). Team form alone also reaches 67%, so the champions add almost nothing. The app says this next to the number. Where the model gives a side 65% or more, it was right in 76% of 190 games.
 
-Reproduce it with `npm run scout && npm run draft:train`. Scores are written to [src/draftScores.json](../src/draftScores.json), which the app reads, so the page cannot show a different figure.
+Reproduce it with `npm run drafts:public -- --fetch && npm run draft:train`. Scores are written to [src/draftScores.json](../src/draftScores.json), which the app reads, so the page cannot show a different figure.
 
 ### Check it yourself, without GRID data
 
-`npm run draft:check` tests the same committed weights on the public drafts in [data/public-drafts.json](../data/public-drafts.json). It needs no licensed data, account or key, and it fits nothing. The first 150 games only build the history. The other 491 drafts with the standard order are predicted one by one, each from the games before it.
+`npm run draft:check` tests the committed weights on the public drafts in [data/public-drafts.json](../data/public-drafts.json). It needs no licensed data, account or key, and it fits nothing. The first 150 games only build the history. The other 491 drafts with the standard order are predicted one by one, each from the games before it.
 
 | Real next step was in the model's… | Model | Most popular champions |
 |---|---|---|
 | first guess | 18% | 10% |
 | first three | **40%** | 24% |
-| first five | 54% | 33% |
+| first five | 53% | 33% |
 
-Win chance was right in 68% of those 491 games, and simply picking the team with the better form in 66%. This is a second look, not a second independent test: many of these 2026 games are also in the GRID test set above.
+Win chance was right in 68% of those 491 games, and simply picking the team with the better form in 66%. This is a second look, not a second independent test: these 2026 games are also in the test set above.
 
 ## What it cannot tell you
 
@@ -48,7 +50,7 @@ Win chance was right in 68% of those 491 games, and simply picking the team with
 
 ## Data in the hosted demo
 
-The hosted draft room uses 643 real 2026 LCS and LEC drafts from [Leaguepedia](https://lol.fandom.com), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). They are in [data/public-drafts.json](../data/public-drafts.json), under that same licence, separate from the code licence. The other pages of the hosted demo stay fictional. GRID match data is never published. Only fitted weights and aggregate scores are.
+The hosted draft room uses 643 real 2026 LCS and LEC drafts from [Leaguepedia](https://lol.fandom.com), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). They are in [data/public-drafts.json](../data/public-drafts.json), under that same licence, separate from the code licence. The other pages of the hosted demo stay fictional. GRID match data is never published. The in-game win chance model was fitted on GRID games, so the hosted build leaves it out; the local app has it.
 
 Leaguepedia's broadcast links open slightly after the in-game clock starts. Compared with 29 starts we had already measured, the median delay was 25 seconds (17 to 37), so we move each link back by 25 seconds. [data/vods-wiki.json](../data/vods-wiki.json) uses the same links to open 327 more LCS and LEC games in the local app.
 

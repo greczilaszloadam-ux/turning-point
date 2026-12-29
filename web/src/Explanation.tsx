@@ -48,7 +48,7 @@ export function Explanation({point:p,game,teams,expanded}:{point:Moment;game:Gam
       <h3>Win chance before / after</h3>
       {chance&&Number.isFinite(chance.before+chance.after)?
         <div>{teams[perspective]} · {(chance.before*100).toFixed(1)}% → {(chance.after*100).toFixed(1)}% <small>Estimate · −5s to +60s, within game limits</small></div>
-        :<div>Model unavailable for this game.</div>}
+        :<div>{weights?'Model unavailable for this game.':'Not in the hosted demo: this model was fitted on GRID match data, which may not leave the local app.'}</div>}
       <SimilarGames note={p.whatIf}/>
     </div>
   </details>;

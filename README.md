@@ -29,7 +29,7 @@ Blue Demo banned Sunforge in all four games and opened with Starfall twice. Clic
 
 **Draft**
 * **Fearless draft room (opens first):** plan a best of five step by step. Champions used earlier are locked, every idea shows its counts, and links open the games behind it.
-* **What they do next:** the model's first three guesses contain the real pick or ban 40% of the time on 442 unseen drafts, against 23% for a popularity list. See [docs/DRAFT_MODEL.md](docs/DRAFT_MODEL.md).
+* **What they do next:** the model's first three guesses contain the real pick or ban 40% of the time on 641 unseen drafts, against 23% for a popularity list. See [docs/DRAFT_MODEL.md](docs/DRAFT_MODEL.md).
 * **Game 1 to game 5:** how an opponent's picks, bans and comfort champions change as the pool shrinks.
 * **What if we ban it?** Their results with and without a champion, in that game and the next, with 95% ranges and a plain warning when the sample proves nothing.
 * **Self-scouting:** how easy Cloud9's own picks and bans are to guess, and which ones give them away.

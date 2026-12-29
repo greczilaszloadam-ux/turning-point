@@ -1,22 +1,25 @@
 /**
- * Fits the two small draft models on games before 2026 and measures them on 2026 games.
+ * Fits the two small draft models on public Leaguepedia drafts from 2025 and measures them on 2026 games.
  * Walk-forward: every prediction uses only games that finished before that draft.
- * Writes weights and aggregate scores only. Run: npm run scout && npm run draft:train
+ * Writes weights and aggregate scores only. No GRID data goes in, so the weights can ship in the hosted demo.
+ * Run: npm run drafts:public -- --fetch && npm run draft:train
  */
 import {readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import type {ScoutGame} from '../src/scout.js';
+import {fromPublic,type LabGame,type PublicDrafts} from '../web/src/draftLab.js';
 import {DraftHistory,featureRows,phase,winFeatures,ORDER,FEATURES,WIN_FEATURES,type Phase,type Weights} from '../src/draftModel.js';
 
 // TUNE=1 checks ideas on late-2025 games, so 2026 stays unseen until the final run.
 const tune=process.env.TUNE==='1',SPLIT=tune?'2025-07-15':'2026-01-01',END=tune?'2026-01-01':'9999',WARMUP=150;
-const games=(JSON.parse(await readFile(resolve('out/scout/index.json'),'utf8')) as ScoutGame[])
+const load=async(file:string)=>JSON.parse(await readFile(resolve(file),'utf8'));
+const now=await load('data/public-drafts.json') as PublicDrafts;
+const games:LabGame[]=fromPublic({...now,games:[...await load('out/leaguepedia/history.json') as PublicDrafts['games'],...now.games]})
   .filter(g=>g.date<END)
   .sort((a,b)=>a.date.localeCompare(b.date)||a.seriesId.localeCompare(b.seriesId)||a.gameNumber-b.gameNumber);
 type Sample={phase:Phase;rows:Float64Array[];hit:number;meta:number[];test:boolean;game:number};
 const samples:Sample[]=[],wins:{x:number[];y:number;test:boolean}[]=[];
 const h=new DraftHistory();
-const locked=new Map<string,Set<string>>(),earlier=new Map<string,ScoutGame['steps']>();
+const locked=new Map<string,Set<string>>(),earlier=new Map<string,LabGame['steps']>();
 let testGames=0,trainGames=0,unseen=0;
 for(const g of games){
   const used=locked.get(g.seriesId)??new Set<string>();

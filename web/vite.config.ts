@@ -90,6 +90,10 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
     } catch { res.statusCode = 404; res.setHeader('content-type', 'text/plain'); res.end('Local Turning Point output missing. Run tp timeline and tp points for this series first.'); }
   });
 } };
+/** These weights were fitted on GRID games. The data licence keeps them off public websites, so the demo build leaves them out. */
+const withoutGridModel:Plugin={name:'no-grid-model',enforce:'pre',load(id){
+  if(id.split('?')[0].replaceAll('\\','/').endsWith('/src/winprob-model.json'))return {code:'null',map:null};
+}};
 async function syntheticApi():Promise<Plugin>{
   const data=new Map<string,unknown>();
   const matches:Match[]=[];
@@ -138,7 +142,7 @@ export default defineConfig(async ({mode})=>{
     root:here,
     base:demo?'./':'/',
     publicDir:demo?false as const:'public',
-    plugins:[demo?await syntheticApi():localDataApi],
+    plugins:demo?[withoutGridModel,await syntheticApi()]:[localDataApi],
     build:demo?{outDir:resolve(project,'dist-demo'),emptyOutDir:false}:undefined,
     server:{host:'127.0.0.1',fs:{allow:[project]}}
   };

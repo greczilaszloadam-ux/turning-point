@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {readFileSync,readdirSync} from 'node:fs';
 
 test('the judge build reads only synthetic matches and public drafts below the host subdirectory',async({page})=>{
   const site=new URL('http://127.0.0.1:5200/turning-point/');
@@ -72,4 +73,15 @@ test('the judge build reads only synthetic matches and public drafts below the h
     'series/101','series/102','series/103','teams','vods'
   ].map(key=>'api/'+key+'.json'));
   expect(failures).toEqual([]);
+});
+
+test('the judge build carries no model fitted on GRID data',()=>{
+  const model=JSON.parse(readFileSync('src/winprob-model.json','utf8')) as {weights:number[]};
+  const assets=readdirSync('dist-demo/assets').filter(f=>f.endsWith('.js'));
+  expect(assets.length).toBeGreaterThan(0);
+  for(const file of assets){
+    const code=readFileSync('dist-demo/assets/'+file,'utf8');
+    // Minifying drops the leading zero, so compare the digits.
+    for(const w of model.weights)expect(code).not.toContain(String(Math.abs(w)).replace(/^0/,''));
+  }
 });

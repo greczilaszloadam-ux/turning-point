@@ -28,6 +28,18 @@ First-three rate for picks by game: G1 36%, G2 38%, G3 35%, G4 40% (180 picks), 
 
 Reproduce it with `npm run scout && npm run draft:train`. Scores are written to [src/draftScores.json](../src/draftScores.json), which the app reads, so the page cannot show a different figure.
 
+### Check it yourself, without GRID data
+
+`npm run draft:check` tests the same committed weights on the public drafts in [data/public-drafts.json](../data/public-drafts.json). It needs no licensed data, account or key, and it fits nothing. The first 150 games only build the history. The other 491 drafts with the standard order are predicted one by one, each from the games before it.
+
+| Real next step was in the model's… | Model | Most popular champions |
+|---|---|---|
+| first guess | 18% | 10% |
+| first three | **40%** | 24% |
+| first five | 54% | 33% |
+
+Win chance was right in 68% of those 491 games, and simply picking the team with the better form in 66%. This is a second look, not a second independent test: many of these 2026 games are also in the GRID test set above.
+
 ## What it cannot tell you
 
 * It learns what teams do, not what they should do.

@@ -15,6 +15,7 @@
     "guard": "node scripts/guard.mjs",
     "e2e": "playwright test",
     "draft:train": "tsx scripts/train-draft.ts",
+    "draft:check": "tsx scripts/check-draft.ts",
     "drafts:public": "tsx scripts/public-drafts.ts",
     "brief": "tsx scripts/brief.ts",
     "brief:local": "tsx scripts/brief-local.ts"

@@ -10,6 +10,8 @@
 
 **Run it locally.** With Node.js 22.15+ and npm, run `npm ci` and then `npm run demo` in the project root. Open the URL Vite prints. No GRID download, video, account or API key is needed.
 
+**Check the draft model yourself.** `npm run draft:check` tests it on 491 real public drafts, with no GRID data. See [docs/DRAFT_MODEL.md](docs/DRAFT_MODEL.md#check-it-yourself-without-grid-data).
+
 **Build for a static host.** After `npm ci`, run `npm run build:demo` and serve `dist-demo/` over HTTP. The demo needs no API server.
 
 ### Inside the synthetic demo

@@ -59,4 +59,13 @@ export class RoleIndex{
     }
     return result;
   }
+  /** The one player per team who holds jungle items, by team id. */
+  junglers(game:GameTimeline):Record<string,{player:string;champion:string}>{
+    const result:Record<string,{player:string;champion:string}>={};
+    for(const id of Object.keys(game.teamNames??{})){
+      const tagged=[...(this.byTeam.get(game.gameId+'/'+id)?.values()??[])].filter(p=>p.signals.size===1&&p.signals.has('Jungle'));
+      if(tagged.length===1&&tagged[0].name&&tagged[0].champion)result[id]={player:tagged[0].name,champion:tagged[0].champion};
+    }
+    return result;
+  }
 }

@@ -6,7 +6,7 @@
 
 ## For judges
 
-**Try it in a browser.** Open the hosted demo: https://greczilaszloadam-ux.github.io/turning-point/ Click **Skip tour**: the app opens on **Scouting**. With **Blue Demo** selected, expand **First Dragon** under **Macro profile** and click **08:10**. The game review opens at that capture. Select a nearby turning point to see why it ranked. All four games are fictional. Notes and tags stay in your browser.
+**Try it in a browser.** Open the hosted demo: https://greczilaszloadam-ux.github.io/turning-point/ Click **Skip tour**: the app opens in the **Draft room**, with 643 real 2026 LCS and LEC drafts from Leaguepedia. Click **Load our last series** to plan game 4 of Cloud9 vs LYON with 30 champions locked, then click a ban idea and follow a link to the broadcast. Next, open **Scouting** (fictional matches). With **Blue Demo** selected, expand **First Dragon** under **Macro profile** and click **08:10**. The game review opens at that capture. Select a nearby turning point to see why it ranked. The four games outside the draft room are fictional. Notes and tags stay in your browser.
 
 **Run it locally.** With Node.js 22.15+ and npm, run `npm ci` and then `npm run demo` in the project root. Open the URL Vite prints. No GRID download, video, account or API key is needed.
 
@@ -25,7 +25,16 @@ Blue Demo banned Sunforge in all four games and opened with Starfall twice. Clic
 
 ## Features
 
+**Draft**
+* **Fearless draft room (opens first):** plan a best of five step by step. Champions used earlier are locked, every idea shows its counts, and links open the games behind it.
+* **What they do next:** the model's first three guesses contain the real pick or ban 40% of the time on 442 unseen drafts, against 23% for a popularity list. See [docs/DRAFT_MODEL.md](docs/DRAFT_MODEL.md).
+* **Game 1 to game 5:** how an opponent's picks, bans and comfort champions change as the pool shrinks.
+* **What if we ban it?** Their results with and without a champion, in that game and the next, with 95% ranges and a plain warning when the sample proves nothing.
+* **Self-scouting:** how easy Cloud9's own picks and bans are to guess, and which ones give them away.
+* **Live win chance:** updates with each pick. Mostly team form, and the page says so.
+
 **Scout**
+* **Early jungle route:** where the opponent's jungler goes until 5:00, the first camp by side and the first lane with a kill.
 * **Scouting view (opens first):** an opponent's highest-presence champions (picks and bans), comfort picks by role, first picks per side, blue and red side win rates, gold difference at 10/15/20 minutes, first objectives, habits with "X of Y games" counts and the highest-impact plays to review.
 * **AI prep pack:** an AI agent reads the measured scouting numbers and writes the coach's week: how the opponent wins and loses, a three-champion ban plan with reasons, film to watch with timestamps, and three practice drills. A deterministic fact check rejects any figure, champion or game clock that is not in the data, and the pack is written ahead of time (`npm run brief`), so the app never calls a language model while it runs. See [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md#ai-prep-pack).
 * **Fearless Draft band:** one line listing every champion already played by either team in the opponent's latest series, so you can see what is locked for the next game.
@@ -46,7 +55,9 @@ Blue Demo banned Sunforge in all four games and opened with Starfall twice. Clic
 
 ## Limitations and honest notes
 
-* **Match data:** GRID data is licensed for the hackathon and is not in this repository. `npm ci && npm run demo` runs the fictional synthetic dataset instead.
+* **Match data:** GRID data is licensed for the hackathon and is not in this repository. `npm ci && npm run demo` runs the fictional synthetic dataset, plus real public drafts in the draft room.
+* **Public drafts:** `data/public-drafts.json` and `data/vods-wiki.json` build on [Leaguepedia](https://lol.fandom.com) data and are licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), not under the code licence.
+* **Wards:** the feed has no ward placements, so the app does not show them.
 * **VOD sync:** live-stream archives get an automatic start estimate from the YouTube stream start and the GRID game start (labelled `auto`). Edited uploads need one manual **Sync**.
 * **Win chance:** a simple local logistic-regression model with 71% accuracy on held-out series. It shows historical associations, not causes.
 * **Draft data:** champion pools, bans and roles appear only where the GRID feed records them. Roles are estimated from items and early lane positions.
@@ -55,9 +66,9 @@ Blue Demo banned Sunforge in all four games and opened with Starfall twice. Clic
 
 ### Build the static demo
 
-The build works under a subdirectory such as `/turning-point/`. To preview it locally, run `npx vite preview --outDir dist-demo` and open the printed URL. The demo reads ten JSON files built from the committed synthetic fixtures.
+The build works under a subdirectory such as `/turning-point/`. To preview it locally, run `npx vite preview --outDir dist-demo` and open the printed URL. The demo reads eleven JSON files built from the committed synthetic fixtures and one file of public Leaguepedia drafts.
 
-The Playwright suite (`npm run e2e`) serves the build at `/turning-point/` with Vite preview and checks all ten JSON responses. For a repository already configured for Pages, the **Deploy synthetic judge demo** workflow runs only on manual dispatch. It publishes only `dist-demo/`. Pushing a commit never starts this workflow.
+The Playwright suite (`npm run e2e`) serves the build at `/turning-point/` with Vite preview and checks all twelve JSON responses. For a repository already configured for Pages, the **Deploy synthetic judge demo** workflow runs only on manual dispatch. It publishes only `dist-demo/`. Pushing a commit never starts this workflow.
 
 ### Explore the scenarios
 

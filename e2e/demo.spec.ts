@@ -33,11 +33,12 @@ test.describe('synthetic demo smoke test', () => {
     await page.goto('/');
     const views = page.getByRole('navigation', {name: 'Main views'});
     const first = views.getByRole('button').first();
-    await expect(first).toHaveAccessibleName('Scouting');
-    // The app opens on Scouting.
+    await expect(first).toHaveAccessibleName('Draft room');
+    // The app opens in the draft room.
     await expect(first).toHaveAttribute('aria-pressed', 'true');
-    await first.click();
-    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    const scouting = views.getByRole('button', {name: 'Scouting'});
+    await scouting.click();
+    await expect(scouting).toHaveAttribute('aria-pressed', 'true');
     const team = page.getByLabel('Scout team');
     await expect(team).toHaveValue('Blue Demo');
     await expect(page.getByRole('heading',{name:'Draft',exact:true})).toBeVisible();

@@ -27,6 +27,6 @@ export const tourSteps:Array<[string|null,string,string]>=[
   ['.video-card, .no-video','Jump to the broadcast','With a YouTube video linked, clicking a moment jumps to that exact second. No video yet? Paste the link here. If you don\'t know where the game starts, pause where the in-game clock shows, type it under Sync and press Sync.'],
   ['.toolbar .film-launch','Show it to the team','Play film session plays your chosen moments back to back. Replay live steps through the game at 10 to 60 times speed. Compare puts two games\' gold curves side by side.'],
   ['.review-switch','Review and share','Review mode lets you tag moments, write notes and draw on the paused video. Then export the review as a printable page or a Discord message.'],
-  ['[data-tour="patterns"]','Scout an opponent','Choose Scouting to see who takes the first objectives. Click a time to review the play. Patterns compares wins and losses, and Search finds moments across games.'],
+  ['[data-tour="patterns"]','Plan the draft, scout the opponent','Draft room plans a Fearless series step by step, with ideas from past drafts. Choose Scouting to see who takes the first objectives. Click a time to review the play. Patterns compares wins and losses, and Search finds moments across games.'],
   ['.help-button','Help is always here','Press ? for keyboard shortcuts and to replay this tour. Enjoy the review!'],
 ];

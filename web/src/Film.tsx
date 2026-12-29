@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useRef,useState,useLayoutEffect} from 'react';
 import {clock,exportPlaylist,playlist,type Anchors,type Clip} from './playlist.js';
 import {downloadMarkdown,loadReview,tags} from './review.js';
 import type {Timeline,Moment,Vod} from './model.js';
@@ -23,7 +23,7 @@ export function Film(props:Props){
   const count=clips.length;
   const hasVideo=clips.some(c=>c.video);
   const finished=index>=count&&index>=0;
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const modal=dialog.current!;
     modal.showModal();
     return ()=>modal.close();

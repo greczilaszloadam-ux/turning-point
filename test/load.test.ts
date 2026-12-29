@@ -48,3 +48,12 @@ it2('ignores a bogus forward jump of the game clock', async () => {
   expect2(s.games[0].durationSeconds).toBe(1520);
   expect2(Math.max(...s.games[0].gold.map(g=>g.second))).toBeLessThanOrEqual(1520);
 });
+
+it('names the file and line of a damaged feed',async()=>{
+  const dir=mkdtempSync(join(tmpdir(),'tp-bad-'));
+  const file=join(dir,'events_1_grid.jsonl');
+  writeFileSync(file,'{"events":[]}\n{"events":[{"ty');
+  await expect(loadSeries(file)).rejects.toThrow('events_1_grid.jsonl line 2 is not valid JSON');
+  writeFileSync(file,'{"id":1}\n');
+  await expect(loadSeries(file)).rejects.toThrow('line 1 has no events list');
+});

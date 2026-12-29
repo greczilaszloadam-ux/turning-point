@@ -69,7 +69,7 @@
 
 /* Scouting, graphite editorial design (approved mockup). Two data colours validated on #141517:
    blue #5b93d6 = picks / ahead, rust #d27a4b = bans / behind. Text never wears a data colour. */
-.app-shell section.scout-page{--bg:#0e0f11;--s1:#141517;--line:#25272b;--tx:#ededee;--mu:#9b9ea4;--di:#6c6f75;--soft:#cfd0d3;--blue:#5b93d6;--rust:#d27a4b;
+.app-shell section.scout-page{--bg:#0e0f11;--s1:#141517;--line:#25272b;--tx:#ededee;--mu:#9b9ea4;--di:#85888f;--soft:#cfd0d3;--blue:#5b93d6;--rust:#d27a4b;
   max-width:1180px;margin:0 auto;padding:8px 0 80px;color:var(--tx);font:15px/1.55 Inter,system-ui,sans-serif;font-feature-settings:"tnum","cv11";-webkit-font-smoothing:antialiased}
 .app-shell section.scout-page :is(b,em,strong){color:inherit;font-style:normal}
 .app-shell section.scout-page p{color:var(--soft);font-size:15px;line-height:1.55;margin:0}

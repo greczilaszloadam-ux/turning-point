@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useRef,useState,useLayoutEffect} from 'react';
 import {CHECKPOINTS,perspective,sharedPaths,snapshot,type Side} from './compare.js';
 import type {Game,Moment,Timeline} from './model.js';
 import {clock} from './playlist.js';
@@ -14,7 +14,7 @@ export function Compare({current,options,defaultTeam,exit}:Props){
   const dialog=useRef<HTMLDialogElement>(null);
   const [choice,setChoice]=useState(options[0]?options[0].seriesId+'/'+options[0].gameNumber:'');
   const [other,setOther]=useState<Side|null>(null),[error,setError]=useState('');
-  useEffect(()=>{const d=dialog.current!;d.showModal();return()=>d.close()},[]);
+  useLayoutEffect(()=>{const d=dialog.current!;d.showModal();return()=>d.close()},[]);
   useEffect(()=>{
     if(!choice)return;
     const [id,n]=choice.split('/');let live=true;setOther(null);setError('');

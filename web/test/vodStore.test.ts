@@ -11,6 +11,18 @@ describe('vodStore',()=>{
     expect(youtubeId('javascript:alert(1)')).toBeNull();
     expect(youtubeId('not a link')).toBeNull();
   });
+  it('accepts a link copied without https',()=>{
+    expect(youtubeId('youtube.com/watch?v=j5W1x85HrLg')).toBe('j5W1x85HrLg');
+    expect(youtubeId('youtu.be/j5W1x85HrLg?t=10')).toBe('j5W1x85HrLg');
+    expect(linkStart('youtu.be/j5W1x85HrLg?t=10')).toBe(10);
+    expect(youtubeId('example.com/watch?v=j5W1x85HrLg')).toBeNull();
+  });
+  it('skips damaged saved rows and keeps the good ones',()=>{
+    const good={seriesId:'101',gameNumber:1,youtubeUrl:'https://www.youtube.com/watch?v=j5W1x85HrLg',gameStartVideoSecond:12};
+    const read=(v:unknown)=>loadLocal({getItem:()=>JSON.stringify(v)});
+    expect(read([null,{seriesId:'101'},5,{...good,youtubeUrl:'garbage'},good])).toEqual([{...good,date:'',opponent:'',tournament:''}]);
+    expect(read([{...good,gameStartVideoSecond:'x'}])[0].gameStartVideoSecond).toBeNull();
+  });
   it('parses times',()=>{
     expect(parseTime('1:41:31')).toBe(6091);
     expect(parseTime('101:31')).toBe(6091);

@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useRef,useState,useLayoutEffect} from 'react';
 import {advance,frameAt,nextMoment,SPEEDS} from './replay.js';
 import type {Game,Moment} from './model.js';
 import './replay.css';
@@ -15,7 +15,7 @@ export function Replay({game,points,teams,exit,onSeek}:Props){
   const dialog=useRef<HTMLDialogElement>(null);
   const [second,setSecond]=useState(0),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState<number>(SPEEDS[1]);
   const end=game.durationSeconds;
-  useEffect(()=>{const d=dialog.current!;d.showModal();return()=>d.close()},[]);
+  useLayoutEffect(()=>{const d=dialog.current!;d.showModal();return()=>d.close()},[]);
   useEffect(()=>{
     if(!playing)return;
     const id=setInterval(()=>setSecond(s=>{const n=advance(s,speed,TICK,end);if(n.done)setPlaying(false);return n.second}),TICK);

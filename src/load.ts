@@ -24,9 +24,14 @@ export async function loadSeries(path:string,drafts?:DraftIndex):Promise<SeriesT
   const input=path.endsWith('.zst')?src.pipe(createZstdDecompress()):src;
   if(input!==src)src.on('error',error=>input.destroy(error));
   const lines=createInterface({input,crlfDelay:Infinity});
+  let row=0;
   for await(const line of lines){
+    row++;
     if(!line.trim())continue;
-    const env=JSON.parse(line) as Envelope;
+    let env:Envelope;
+    // Stop on a damaged feed: skipping events would quietly change kills and gold.
+    try{env=JSON.parse(line)}catch{throw Error(basename(path)+' line '+row+' is not valid JSON. The file may be cut off; download it again.')}
+    if(!Array.isArray(env?.events))throw Error(basename(path)+' line '+row+' has no events list.');
     for(const ev of env.events){
       if(ev.type==='series-started-game'){
         const start=ev.actor?.stateDelta?.games?.at(-1);

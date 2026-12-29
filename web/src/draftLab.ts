@@ -109,6 +109,33 @@ export type SeriesDraft={us:string;them:string;date:string;
   done:DraftStep[][];
   /** Which team selects first in the current game. */
   first:string;blue:string;steps:DraftStep[]};
+const plain=(name:string)=>name.toLowerCase().replace(/[^a-z]/g,'');
+/**
+ * What a typed name means. A full name always wins, even when that champion is gone: a locked "Vi" must
+ * never turn into the next open name that contains "vi". `taken` is the champion that was meant but is used.
+ */
+export function findChampion(champions:string[],used:Set<string>,query:string):{matches:string[];choice?:string;taken?:string}{
+  const q=plain(query);
+  if(!q)return {matches:[]};
+  const starts=(c:string)=>plain(c).startsWith(q);
+  const matches=champions.filter(c=>!used.has(c)&&plain(c).includes(q)).sort((a,b)=>Number(starts(b))-Number(starts(a)));
+  const exact=champions.find(c=>plain(c)===q);
+  if(exact)return used.has(exact)?{matches,taken:exact}:{matches:[exact,...matches.filter(c=>c!==exact)],choice:exact};
+  return matches.length?{matches,choice:matches[0]}:{matches,taken:champions.find(c=>used.has(c)&&starts(c))};
+}
+/** A saved draft from this browser, or null when it is damaged or breaks the draft order or the Fearless rule. */
+export function restoreDraft(raw:string|null,teams:string[],date:string):SeriesDraft|null{
+  try{
+    const d=JSON.parse(raw??'null') as SeriesDraft|null;
+    if(!d||d.us===d.them||!teams.includes(d.us)||!teams.includes(d.them))return null;
+    const ours=(t:unknown)=>t===d.us||t===d.them;
+    const step=(s:DraftStep)=>(s.type==='pick'||s.type==='ban')&&ours(s.team)&&typeof s.champion==='string'&&!!s.champion;
+    if(!ours(d.first)||!ours(d.blue)||!Array.isArray(d.done)||d.done.length>4||!d.done.every(g=>Array.isArray(g)&&g.every(step)))return null;
+    if(!Array.isArray(d.steps)||d.steps.length>ORDER.length||!d.steps.every((s,i)=>step(s)&&s.type===ORDER[i].type&&(s.team===d.first)===ORDER[i].first))return null;
+    const locked=lockedIn(d),now=d.steps.map(s=>s.champion);
+    return new Set(now).size===now.length&&!now.some(c=>locked.has(c))?{...d,date}:null;
+  }catch{return null}
+}
 export const lockedIn=(d:SeriesDraft)=>new Set(d.done.flat().filter(s=>s.type==='pick').map(s=>s.champion));
 export function stateOf(d:SeriesDraft):DraftState{
   return {date:d.date,first:d.first,second:d.first===d.us?d.them:d.us,locked:lockedIn(d),earlier:d.done.flat(),steps:d.steps};

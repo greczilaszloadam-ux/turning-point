@@ -52,6 +52,11 @@ function Tour({close}:{close:()=>void}){
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
       if(e.key==='Escape'){e.preventDefault();close()}
+      else if(e.key==='Tab'){
+        // The page behind the tour is covered, so keep the keyboard on the card.
+        const all=[...card.current?.querySelectorAll('button')??[]],i=all.indexOf(document.activeElement as HTMLButtonElement);
+        e.preventDefault();all[(i+(e.shiftKey?-1:1)+all.length)%all.length]?.focus();
+      }
       else if(e.key==='ArrowRight'){e.preventDefault();last?close():setStep(step+1)}
       else if(e.key==='ArrowLeft'&&step>0){e.preventDefault();setStep(step-1)}
     };
@@ -77,7 +82,7 @@ function Tour({close}:{close:()=>void}){
 
 export function Guide({mode,close,restart}:{mode:'tour'|'help';close:()=>void;restart:()=>void}){
   const el=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(mode!=='help')return;
     const dialog=el.current!;
     dialog.showModal();

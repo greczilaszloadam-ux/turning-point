@@ -45,3 +45,18 @@ test('the early jungle route opens a moment from the match',async({page})=>{
   await jungle.locator('.example button').first().click();
   await expect(page.locator('#series')).toBeVisible();
 });
+test('the draft plan can be copied, and selected by hand when copying is blocked',async({page,context})=>{
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.getByLabel('Champion to ban for Cloud9').fill('kaisa');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button',{name:'Copy plan'}).click();
+  await expect(page.getByRole('button',{name:'Copied',exact:true})).toBeVisible();
+  const text=await page.evaluate(()=>navigator.clipboard.readText());
+  expect(text).toMatch(/^Cloud9 vs .+ · Game 1 of 5/);
+  expect(text).toContain("Our bans: Kai'Sa");
+  await expect(page.getByRole('button',{name:'Copy plan'})).toBeVisible();
+  await page.evaluate(()=>{navigator.clipboard.writeText=()=>Promise.reject(Error('blocked'))});
+  await page.getByRole('button',{name:'Copy plan'}).click();
+  // Compare lines: the clipboard may use Windows line ends.
+  await expect(page.getByRole('textbox',{name:'Draft plan text'})).toHaveValue(text.replaceAll('\r\n','\n'));
+});

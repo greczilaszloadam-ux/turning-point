@@ -3,6 +3,9 @@
 .app-shell section.draft-page :is(select,input){background:#141517;color:var(--tx);border:1px solid #3a3c41;padding:8px 12px;color-scheme:dark}
 .app-shell section.draft-page label>span{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
 .app-shell section.draft-page .draft-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:28px 0 20px}
+.app-shell section.draft-page .draft-copy-fallback{margin:0 0 20px}
+.app-shell section.draft-page .draft-copy-fallback p{color:var(--mu);margin:0 0 6px}
+.app-shell section.draft-page .draft-copy-fallback textarea{display:block;width:100%;min-height:100px;background:#141517;color:var(--tx);border:1px solid #3a3c41;border-radius:6px;padding:8px 12px;color-scheme:dark;resize:vertical}
 .app-shell section.draft-page :is(.draft-tools button,.champion-form button,.idea-head button,.proof button){background:transparent;color:var(--tx);border:1px solid #3a3c41;padding:8px 14px;cursor:pointer}
 .app-shell section.draft-page :is(.draft-tools button,.champion-form button,.idea-head button,.proof button):hover:not(:disabled){background:#1d1e21}
 .app-shell section.draft-page button:disabled{opacity:.45;cursor:default}

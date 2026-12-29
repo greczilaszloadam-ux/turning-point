@@ -29,6 +29,8 @@ At that snapshot, the [VOD list](../data/vods.json) held 76 game starts across 2
 
 WebStorm 2026.3 ships JetBrains Air, which runs coding agents inside the IDE. We added the Codex and Junie agents there and signed Junie in with the owner's JetBrains account on the free Junie Lite tier. Junie then wrote [`web/test/scout-filter-edges.test.ts`](../web/test/scout-filter-edges.test.ts): five edge cases for the Scouting filters (a team with no games, more requested series than exist, a patch the team never played, two series on the same date, and the empty filter label). It created only that file. Claude reviewed it, and the full suite passed with 141 Vitest tests.
 
+On 29 December Junie wrote its first feature, the **Copy plan** button in the draft room, with four tests, from one prompt. Claude reviewed it, added a browser test and committed Junie's code unchanged. The prompt and the result are in the [JetBrains log](JETBRAINS.md#2026-12-29--junie-writes-a-feature).
+
 ## AI prep pack
 
 The app measures; an AI agent interprets. This is the one job in Turning Point that needs a language model: turning dozens of counts into a plan a coach can use this week.

@@ -4,6 +4,7 @@ import {roles} from '../../src/roles.js';
 import scores from '../../src/draftScores.json' with {type:'json'};
 import {assignRoles,banImpact,findChampion,foeOf,history,ideas,latestSeries,lockedIn,ourChance,predictability,restoreDraft,seriesShift,turn,
   type LabGame,type SeriesDraft} from './draftLab.js';
+import {draftPlanText} from './draftPlan.js';
 import {broadcast,percentage,type Jump} from './scouting.js';
 import type {ScoutGame} from '../../src/scout.js';
 import type {Vod} from './model.js';
@@ -30,7 +31,10 @@ export function Draft({games:all,vods,anchors,pick,credit}:Props){
     const us=home(teams),recent=[...all].filter(g=>g.teams.includes(us)).sort((a,b)=>b.date.localeCompare(a.date))[0];
     return restore(teams)??start(us,recent?foeOf(recent,us):teams.find(t=>t!==us)??us);
   });
+  const [copyStatus,setCopyStatus]=useState<'copied'|'failed'|null>(null);
+  const copyTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   useEffect(()=>{try{localStorage.setItem(save,JSON.stringify(d))}catch{/* Session only */}},[d]);
+  useEffect(()=>()=>{if(copyTimer.current!==undefined)clearTimeout(copyTimer.current)},[]);
   const [query,setQuery]=useState(''),[problem,setProblem]=useState('');
   const input=useRef<HTMLInputElement>(null);
   const now=turn(d),locked=useMemo(()=>lockedIn(d),[d]);
@@ -51,6 +55,18 @@ export function Draft({games:all,vods,anchors,pick,credit}:Props){
     input.current?.focus();
   }
   function change(next:Partial<SeriesDraft>){setD({...start(d.us,d.them),...next});setProblem('')}
+  async function copyPlan(){
+    try{
+      await navigator.clipboard.writeText(draftPlanText(d));
+      if(copyTimer.current!==undefined)clearTimeout(copyTimer.current);
+      setCopyStatus('copied');
+      copyTimer.current=setTimeout(()=>{setCopyStatus(null);copyTimer.current=undefined},2000);
+    }catch{
+      if(copyTimer.current!==undefined)clearTimeout(copyTimer.current);
+      copyTimer.current=undefined;
+      setCopyStatus('failed');
+    }
+  }
   function nextGame(){
     // The loser usually chooses; keep the current order and let the coach change it.
     setD({...d,done:[...d.done,d.steps],steps:[]});
@@ -132,7 +148,12 @@ export function Draft({games:all,vods,anchors,pick,credit}:Props){
       {last.length>1&&<button onClick={()=>change({date:today(),done:last.slice(0,Math.min(4,last.length-1)).map(g=>g.steps),
         first:last.at(-1)!.steps[0]?.team??d.us,blue:last.at(-1)!.teams.find(t=>last.at(-1)!.sides[t]==='blue')??d.us})}>Load our last series ({last[0].date.slice(0,10)})</button>}
       <button onClick={()=>change({})}>New series</button>
+      <button onClick={copyPlan}>{copyStatus==='copied'?'Copied':'Copy plan'}</button>
     </div>
+    {copyStatus==='failed'&&<div className="draft-copy-fallback">
+      <p role="status">Copy failed. Select the text instead.</p>
+      <textarea aria-label="Draft plan text" readOnly rows={Math.min(10,d.done.length+5)} value={draftPlanText(d)} onFocus={e=>e.currentTarget.select()}/>
+    </div>}
 
     <div className="draft-board">
       {side(d.us)}

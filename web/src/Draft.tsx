@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {ORDER} from '../../src/draftModel.js';
 import {roles} from '../../src/roles.js';
 import scores from '../../src/draftScores.json' with {type:'json'};
-import {assignRoles,banImpact,foeOf,history,ideas,latestSeries,lockedIn,ourChance,predictability,seriesShift,turn,
+import {assignRoles,banImpact,findChampion,foeOf,history,ideas,latestSeries,lockedIn,ourChance,predictability,restoreDraft,seriesShift,turn,
   type LabGame,type SeriesDraft} from './draftLab.js';
 import {broadcast,percentage,type Jump} from './scouting.js';
 import type {ScoutGame} from '../../src/scout.js';
@@ -19,12 +19,7 @@ const games=(n:number)=>n+(n===1?' game':' games');
 
 function start(us:string,them:string):SeriesDraft{return {us,them,date:today(),done:[],first:us,blue:us,steps:[]}}
 function restore(teams:string[]):SeriesDraft|null{
-  try{
-    const d=JSON.parse(localStorage.getItem(save)??'null') as SeriesDraft|null;
-    const ok=d&&teams.includes(d.us)&&teams.includes(d.them)&&d.us!==d.them&&Array.isArray(d.done)&&d.done.length<5&&
-      Array.isArray(d.steps)&&d.steps.length<=20&&[...d.done.flat(),...d.steps].every(s=>typeof s.champion==='string');
-    return ok?{...d,date:today()}:null;
-  }catch{return null}
+  try{return restoreDraft(localStorage.getItem(save),teams,today())}catch{return null}
 }
 
 export function Draft({games:all,vods,anchors,pick,credit}:Props){
@@ -42,7 +37,7 @@ export function Draft({games:all,vods,anchors,pick,credit}:Props){
   const used=new Set([...locked,...d.steps.map(s=>s.champion)]);
   const list=useMemo(()=>ideas(h,all,d,now?.team===d.us?3:5),[h,all,d]);
   const chance=ourChance(h,d);
-  const matches=query?champions.filter(c=>!used.has(c)&&c.toLowerCase().replace(/[^a-z]/g,'').includes(query.toLowerCase().replace(/[^a-z]/g,''))):[];
+  const {matches,choice,taken}=findChampion(champions,used,query);
   function add(champion:string){
     if(!now)return;
     if(used.has(champion)){setProblem(champion+(locked.has(champion)?' was played earlier in this series, so it is locked.':' is already taken in this draft.'));return}
@@ -50,9 +45,9 @@ export function Draft({games:all,vods,anchors,pick,credit}:Props){
   }
   function submit(e:React.FormEvent){
     e.preventDefault();
-    const exact=matches.find(c=>c.toLowerCase()===query.toLowerCase())??matches[0];
-    if(exact)add(exact);
-    else setProblem(query?'No open champion matches “'+query+'”.':'Type a champion name first.');
+    const name=choice??taken;
+    if(name)add(name); // A taken name gives the reason instead of a pick.
+    else setProblem(query.trim()?'No open champion matches “'+query+'”.':'Type a champion name first.');
     input.current?.focus();
   }
   function change(next:Partial<SeriesDraft>){setD({...start(d.us,d.them),...next});setProblem('')}
@@ -111,7 +106,7 @@ export function Draft({games:all,vods,anchors,pick,credit}:Props){
   const range=(r:[number,number]|null)=>r?r[0]+'–'+r[1]+'%':'—';
   const move=(m:typeof shift.more[number])=><li key={m.type+m.name}><b>{m.type==='pick'?'Pick':'Ban'} {m.name}</b>
     <span>{m.early} of {m.earlyGames} in game 1 → {m.late} of {m.lateGames} in games 3–5</span></li>;
-  const table=(s:typeof shift,name:string)=><div className="table-scroll"><table className="shift" aria-label={name+' by game of the series'}>
+  const table=(s:typeof shift,name:string)=><div className="table-scroll" role="region" tabIndex={0} aria-label={name+' series table'}><table className="shift" aria-label={name+' by game of the series'}>
     <thead><tr><th scope="col">Game</th><th scope="col">Record</th><th scope="col">Picked most</th><th scope="col">Banned most</th><th scope="col">Comfort picks</th></tr></thead>
     <tbody>{s.rows.map(r=><tr key={r.game}><th scope="row">G{r.game}{r.games>0&&r.games<8&&<small>small sample</small>}</th>
       <td>{r.games?r.wins+'–'+(r.games-r.wins):'—'}</td>
@@ -185,7 +180,7 @@ export function Draft({games:all,vods,anchors,pick,credit}:Props){
         <label className="team-pick"><span>Champion</span><select value={banned} onChange={e=>setTarget(e.target.value)}>{poolOf.map(c=><option key={c}>{c}</option>)}</select></label></div>
       <p>{d.them} pick {banned} in {impact.pickedWhenFree} of {impact.free} games where it is open ({percentage(impact.pickedWhenFree,impact.free)}).
         {impact.instead.length>0&&' When it is banned, their '+impact.role!.toLowerCase()+' most often plays '+impact.instead.map(x=>x.name+' ('+x.count+')').join(', ')+'.'}</p>
-      <div className="table-scroll"><table className="shift" aria-label={'Results with and without '+banned}>
+      <div className="table-scroll" role="region" tabIndex={0} aria-label={banned+' ban table'}><table className="shift" aria-label={'Results with and without '+banned}>
         <thead><tr><th scope="col">{d.them}</th><th scope="col">This game</th><th scope="col">95% range</th><th scope="col">Next game</th><th scope="col">95% range</th></tr></thead>
         <tbody>{([['Played '+banned,impact.played],['Had it banned',impact.banned]] as const).map(([name,r])=><tr key={name}><th scope="row">{name}</th>
           <td>{r.games?'Won '+r.wins+' of '+r.games+' ('+percentage(r.wins,r.games)+')':'—'}</td><td>{range(r.range)}</td>

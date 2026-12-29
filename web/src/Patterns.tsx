@@ -15,7 +15,7 @@ export function Patterns({matches,onPick}:{matches:Match[];onPick:(e:Example)=>v
   const week=weekWindow(games);
   const matrix=(title:string,rows:typeof phaseRows)=><section className="card matrix">
     <h3>{title}</h3>
-    <div><table><thead><tr><th>Moments</th>{types.map(t=><th key={t}>{label(t)}</th>)}</tr></thead>
+    <div role="region" tabIndex={0} aria-label={title+' table'}><table><thead><tr><th>Moments</th>{types.map(t=><th key={t}>{label(t)}</th>)}</tr></thead>
     <tbody>{rows.map(r=><tr key={r.group}><th>{display(r.group)}</th>{r.counts.map(([w,l],i)=>
       <td key={types[i]}><b>{w}</b> / <em>{l}</em></td>)}</tr>)}</tbody></table></div></section>;
   return <section className="patterns">
@@ -46,7 +46,7 @@ export function Patterns({matches,onPick}:{matches:Match[];onPick:(e:Example)=>v
     {!top.length&&<p>No qualifying comparison in this selection. Widen the filters to compare more games.</p>}
     <h2>When was the game decided?</h2><p>The first decisive moment is the last time the eventual winner took the gold lead for good, or the first 2,000 gold lead in a game the winner never trailed. Each cell shows <b>wins</b> / <em>losses</em>.</p>
     {games.length>0&&games.every(g=>g.decisive===undefined&&g.aheadAt14===undefined)?<div className="error">These batch results predate the first-decisive-moment rule. Run npm run batch:c9 and refresh.</div>:
-    <section className="card matrix"><div><table><thead><tr><th>Games</th><th>Wins</th><th>Losses</th></tr></thead>
+    <section className="card matrix"><div role="region" tabIndex={0} aria-label="Decisive moment table"><table><thead><tr><th>Games</th><th>Wins</th><th>Losses</th></tr></thead>
     <tbody>{decisiveRows.map(r=><tr key={r.group}><th>{display(r.group)}</th><td><b>{r.counts[0]}</b> / {wins}</td><td><em>{r.counts[1]}</em> / {losses}</td></tr>)}</tbody></table></div></section>}
     <h2>Ranked moment counts</h2><p>Each cell shows <b>wins</b> / <em>losses</em>. The objective table uses the nearest capture by either team within 30 seconds. Dragons are numbered across both teams. Counts reflect the ten-moment limit per game.</p>
     {matrix('Game phase',phaseRows)}{matrix('Nearby objective',objectiveRows)}

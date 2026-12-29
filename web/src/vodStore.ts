@@ -4,10 +4,13 @@ import type {Vod} from './model.js';
  *  or kept in this browser (localStorage) when no server can save them (demo mode). */
 export const LOCAL_KEY='tp-vods.v1';
 
+/** People often copy a link without https://. */
+const asUrl=(link:string)=>new URL(/^[a-z][a-z\d+.-]*:/i.test(link.trim())?link.trim():'https://'+link.trim());
+
 /** YouTube video id from a watch, youtu.be, live, shorts or embed link; null if it is not one. */
 export function youtubeId(link:string):string|null{
   let u:URL;
-  try{u=new URL(link.trim())}catch{return null}
+  try{u=asUrl(link)}catch{return null}
   if(!/^https?:$/.test(u.protocol))return null;
   const host=u.hostname.replace(/^(www\.|m\.)/,'');
   let id:string|null=null;
@@ -31,7 +34,7 @@ export function parseTime(text:string):number|null{
 /** Second written in the link itself (?t=6091, ?t=1h41m31s, &start=), or null. */
 export function linkStart(link:string):number|null{
   try{
-    const u=new URL(link.trim());
+    const u=asUrl(link);
     const raw=u.searchParams.get('t')??u.searchParams.get('start');
     if(!raw)return null;
     if(/^\d+s?$/.test(raw))return parseInt(raw,10);
@@ -63,8 +66,18 @@ export function upsertVod(list:Vod[],row:Vod):Vod[]{
 /** Server rows with this browser's own rows on top. */
 export function mergeVods(server:Vod[],local:Vod[]):Vod[]{return local.reduce(upsertVod,server)}
 
+/** Saved rows can be damaged or come from an older version. Skip those: one bad row must not stop the app. */
 export function loadLocal(store:Pick<Storage,'getItem'>):Vod[]{
-  try{const v=JSON.parse(store.getItem(LOCAL_KEY)??'[]');return Array.isArray(v)?v:[]}catch{return[]}
+  const text=(v:unknown)=>typeof v==='string'?v:'';
+  try{
+    const list:unknown=JSON.parse(store.getItem(LOCAL_KEY)??'[]');
+    return !Array.isArray(list)?[]:list.flatMap((v:Partial<Vod>|null)=>{
+      if(typeof v?.seriesId!=='string'||!Number.isInteger(v.gameNumber)||!youtubeId(text(v.youtubeUrl)))return [];
+      const start=v.gameStartVideoSecond;
+      return [{...v,date:text(v.date),opponent:text(v.opponent),tournament:text(v.tournament),
+        gameStartVideoSecond:typeof start==='number'&&start>=0?start:null} as Vod];
+    });
+  }catch{return[]}
 }
 export function saveLocal(store:Pick<Storage,'getItem'|'setItem'>,row:Vod){
   store.setItem(LOCAL_KEY,JSON.stringify(upsertVod(loadLocal(store),row)));

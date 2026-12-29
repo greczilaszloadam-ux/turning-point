@@ -48,4 +48,4 @@ This check has a limit. It can catch an invented number, but it can't tell wheth
 
 ## Try it
 
-Open the [demo](https://greczilaszloadam-ux.github.io/turning-point/), which runs on made-up match data, or run `npm ci`, `npm test` and `npm run demo`. There is more detail in the [AI workflow](docs/AI_WORKFLOW.md) and the [JetBrains log](docs/JETBRAINS.md).
+Open the [demo](https://greczilaszloadam-ux.github.io/turning-point/), which uses made-up matches and real public drafts from Leaguepedia, or run `npm ci`, `npm test` and `npm run demo`. There is more detail in the [AI workflow](docs/AI_WORKFLOW.md) and the [JetBrains log](docs/JETBRAINS.md).

@@ -27,6 +27,10 @@ Blue Demo banned Sunforge in all four games and opened with Starfall twice. Clic
 
 ## Features
 
+[![Draft room: game 4 of Cloud9 vs LYON with 30 champions locked and three ban ideas](docs/img/draft-room.png)](docs/img/draft-room.png)
+
+*Game 4 of Cloud9 vs LYON in the draft room, on public Leaguepedia drafts.*
+
 **Draft**
 * **Fearless draft room (opens first):** plan a best of five step by step. Champions used earlier are locked, every idea shows its counts, and links open the games behind it. **Copy plan** turns the board into text for the team chat.
 * **What they do next:** the model's first three guesses contain the real pick or ban 40% of the time on 641 unseen drafts, against 23% for a popularity list. See [docs/DRAFT_MODEL.md](docs/DRAFT_MODEL.md).
@@ -148,7 +152,7 @@ Same-team inhibitors within 60 seconds of the first are grouped before ranking. 
 
 `npm test` runs Vitest on synthetic inputs without the starter data. For the standalone video check, leave the dashboard running on port 5173 and start `npm run dev:vod -- --port 5188` in a second terminal. Compare each selected target with the broadcast clock.
 
-See the [JetBrains log](docs/JETBRAINS.md) and [AI workflow](docs/AI_WORKFLOW.md).
+See the [JetBrains log](docs/JETBRAINS.md) and [AI workflow](docs/AI_WORKFLOW.md). The [submission text](docs/SUBMISSION.md) and the [scripts behind the demo video](video/README.md) are here too.
 
 ### Opponent scouting
 

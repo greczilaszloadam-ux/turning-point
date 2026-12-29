@@ -1,6 +1,8 @@
 import {readApi} from './api.js';
 import {Search} from './SearchPage.js';
 import {Scout} from './Scout.js';
+import {Draft} from './Draft.js';
+import {fromPublic,type LabGame,type PublicDrafts} from './draftLab.js';
 import type {ScoutGame} from '../../src/scout.js';
 import type {Jump} from './scouting.js';
 import {Chart} from './Chart.js';
@@ -38,9 +40,13 @@ const [matches,setMatches]=useState<Match[]>([]);
 const [batchError,setBatchError]=useState('');
 const [target,setTarget]=useState<Jump|null>(null);
 const [inspect,setInspect]=useState<Jump|null>(null);
-const [tool,setTool]=useState<'Scouting'|'Patterns'|'Search'>('Scouting');
+const [tool,setTool]=useState<'Draft'|'Scouting'|'Patterns'|'Search'>('Draft');
 const [catalog,setCatalog]=useState<ScoutGame[]>([]);
 const [missing,setMissing]=useState(false);
+// The hosted demo cannot carry GRID data, so its draft room runs on public Leaguepedia drafts.
+const [open,setOpen]=useState<PublicDrafts|null>(null);
+useEffect(()=>{if(demo)readApi('drafts').then(r=>r.json()).then(setOpen).catch(()=>setMissing(true))},[]);
+const labGames=useMemo<LabGame[]>(()=>demo?(open?fromPublic(open):[]):catalog.filter(g=>g.steps?.length),[open,catalog]);
 useEffect(()=>{
   // Loaded once: the scouting view and the game context (patch, draft) both use it.
   if(catalog.length)return;
@@ -57,7 +63,7 @@ useEffect(()=>{
     setMatches(b.matches);
   }).catch(()=>setBatchError('Run npm run batch:c9 and refresh to load all Cloud9 Kia games.'));
 },[]);
-const series=[...new Map([...matches,...vods].map(v=>[v.seriesId,v])).values()].sort((a,b)=>b.date.localeCompare(a.date));
+const series=[...new Map([...matches,...vods.filter(v=>v.confidence!=='wiki')].map(v=>[v.seriesId,v])).values()].sort((a,b)=>b.date.localeCompare(a.date));
 useEffect(()=>{Promise.all([readApi('vods').then(r=>r.json()),readApi('teams').then(r=>r.json())]).then(([v,t])=>{let mine:Vod[]=[];try{mine=loadLocal(localStorage)}catch{}setVods(mergeVods(v,mine));setTeams(Object.fromEntries(t.map((x:{id:string;name:string})=>[x.id,x.name])));setSeriesId(linkedSeries??(demo?'101':'3000378'))}).catch(e=>setError('No match data loaded yet. Run npm run batch:c9 to process GRID files, or npm run demo for the synthetic dataset.'))},[]);
 useEffect(()=>{if(!seriesId)return;let stale=false;setError('');setTimeline(null);Promise.all([readApi(`series/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local timeline output');return r.json()}),readApi(`points/${seriesId}`).then(r=>{if(!r.ok)throw Error('Missing local turning-point output');return r.json()})]).then(([tl,p])=>{if(stale)return;setTimeline(tl);setPoints(p);setGameNo(seriesId===linkedSeries&&tl.games.some((g:Game)=>g.gameNumber===linkedGame)?linkedGame:tl.games[0]?.gameNumber??1)}).catch(e=>!stale&&setError(`${e.message}. In the project folder run: npm run tp -- timeline ${seriesId} and npm run tp -- points ${seriesId}.`));return()=>{stale=true}},[seriesId]);
 const game=timeline?.games.find(g=>g.gameNumber===gameNo);const vod=matchingVod(vods,seriesId,gameNo);const videoId=useMemo(()=>{if(!vod)return'';try{const u=new URL(vod.youtubeUrl);return u.hostname==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')??''}catch{return''}},[vod]);
@@ -215,8 +221,8 @@ const [guide,setGuide]=useState<'help'|'tour'|null>(()=>{
 const closeGuide=()=>{
   if(guide==='tour'){
     try{localStorage.setItem(tourKey,'seen')}catch{/* Storage may be disabled. */}
-    // The tour walks through Game review; afterwards (or on Skip) land on Scouting again.
-    if(!linkedSeries){setTool('Scouting');showPatterns(true)}
+    // The tour walks through Game review; afterwards (or on Skip) land on the draft room.
+    if(!linkedSeries){setTool('Draft');showPatterns(true)}
   }
   setGuide(null);
 };
@@ -272,19 +278,22 @@ const openTool=(name:typeof tool)=>{
   setTool(name);
   showPatterns(true);
 };
-return <div className={large?"app-shell larger":"app-shell"}><header className="topbar"><div className="brand-mark">TP</div><div><div className="eyebrow">{demo?'SYNTHETIC · Blue Demo vs Red Demo':'LEAGUE OF LEGENDS'}</div><h1>Turning Point</h1></div>
+return <div className={large?"app-shell larger":"app-shell"}><header className="topbar"><div className="brand-mark">TP</div><div><div className="eyebrow">{demo&&!(patternsView&&tool==='Draft')?'SYNTHETIC · Blue Demo vs Red Demo':'LEAGUE OF LEGENDS'}</div><h1>Turning Point</h1></div>
 <nav className="app-nav" aria-label="Main views" data-tour="patterns">
+  <button aria-pressed={patternsView&&tool==='Draft'} onClick={()=>openTool('Draft')}>Draft room</button>
   <button aria-pressed={patternsView&&tool==='Scouting'} onClick={()=>openTool('Scouting')}>Scouting</button>
   <button aria-pressed={!patternsView} onClick={()=>showPatterns(false)}>Game review</button>
   <button aria-pressed={patternsView&&tool==='Patterns'} onClick={()=>openTool('Patterns')}>Patterns</button>
   <button aria-pressed={patternsView&&tool==='Search'} onClick={()=>openTool('Search')}>Search</button>
-</nav><div className="top-meta"><span className="live-dot"/> {demo?'Synthetic demo data – not real matches':'LOCAL DATA VIEW'}</div><button className="size-button" aria-pressed={large} onClick={()=>{
+</nav><div className="top-meta"><span className="live-dot"/> {demo?(patternsView&&tool==='Draft'?'Real 2026 drafts – Leaguepedia':'Synthetic demo data – not real matches'):'LOCAL DATA VIEW'}</div><button className="size-button" aria-pressed={large} onClick={()=>{
   setLarge(!large);try{localStorage.setItem('tp.large',String(!large))}catch{/* Session only */}
 }}><ALargeSmall aria-hidden size={21}/> Larger text</button>
 <button className="help-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={()=>setGuide('help')}>?</button>
 {guide&&<Guide key={guide} mode={guide} close={closeGuide} restart={()=>setGuide('tour')}/>}</header><main>
 <div hidden={!patternsView}>
-{tool==='Patterns'?(batchError?<div className="error">{batchError}</div>:<Patterns matches={matches} onPick={openMoment}/>)
+{tool==='Draft'?(labGames.length?<Draft key={labGames.length} games={labGames} vods={vods} anchors={manualAnchors.current} pick={demo?undefined:openMoment} credit={open??undefined}/>
+  :<p role="status">{missing||(!demo&&catalog.length)?'Run npm run scout and refresh to load the drafts.':'Loading drafts…'}</p>)
+:tool==='Patterns'?(batchError?<div className="error">{batchError}</div>:<Patterns matches={matches} onPick={openMoment}/>)
 :!catalog.length?<p role="status">{missing?'Run npm run scout and refresh to load all teams.':'Loading teams…'}</p>
 :tool==='Search'?<Search games={catalog} vods={vods} anchors={manualAnchors.current} pick={openMoment}/>
 :<Scout anchors={manualAnchors.current} games={catalog} vods={vods} pick={openMoment}/>}</div>
@@ -317,7 +326,7 @@ return <div className={large?"app-shell larger":"app-shell"}><header className="
     const panel=document.querySelector<HTMLDetailsElement>('.focus-evidence details');
     if(panel){panel.open=true;panel.querySelector('summary')?.focus()}
   }
-}}>Why this moment? · impact {m.score.toLocaleString()}</button>}</article>)}{gamePoints.length===0&&<div className="empty">No turning points matched the current rules for this game.</div>}</div><div className="moments-foot">{vod?'Select a moment to seek in the broadcast.':'Local timeline · No mapped broadcast'}</div></aside></div></div></>}</>}</main><footer><span>Turning Point · local demo</span><span>{demo?'SYNTHETIC · Fictional matches':'GRID-derived files remain local and are not redistributed.'}</span></footer></div>}
+}}>Why this moment? · impact {m.score.toLocaleString()}</button>}</article>)}{gamePoints.length===0&&<div className="empty">No turning points matched the current rules for this game.</div>}</div><div className="moments-foot">{vod?'Select a moment to seek in the broadcast.':'Local timeline · No mapped broadcast'}</div></aside></div></div></>}</>}</main><footer><span>Turning Point · local demo</span><span>{demo?(patternsView&&tool==='Draft'?'Public drafts · CC BY-SA 3.0':'SYNTHETIC · Fictional matches'):'GRID-derived files remain local and are not redistributed.'}</span></footer></div>}
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
 
 

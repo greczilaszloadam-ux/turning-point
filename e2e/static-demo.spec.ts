@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 
-test('the judge build reads only synthetic files below the host subdirectory',async({page})=>{
+test('the judge build reads only synthetic matches and public drafts below the host subdirectory',async({page})=>{
   const site=new URL('http://127.0.0.1:5200/turning-point/');
   const failures:string[]=[];
   const files=new Set<string>();
@@ -28,9 +28,13 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   await page.goto(site.href);
   const button=(name:string)=>page.getByRole('button',{name,exact:true});
   await button('Skip tour').click();
+  // Skipping the tour lands judges in the draft room, on real public drafts.
+  await expect(button('Draft room')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.credit')).toContainText('CC BY-SA 3.0');
+  await expect(page.locator('.idea-list>li')).toHaveCount(3);
+  await expect(page.locator('.idea-list a').first()).toHaveAttribute('href',/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}&t=\d+s$/);
+  await button('Scouting').click();
   await expect(page.locator('footer')).toContainText('SYNTHETIC');
-  // Skipping the tour lands judges on Scouting.
-  await expect(button('Scouting')).toHaveAttribute('aria-pressed','true');
   await expect(page.getByRole('heading',{name:'Blue Demo · 4 games'})).toBeVisible();
   await expect(page.getByLabel('Fearless Draft')).toContainText('champions are locked');
   // The AI prep pack is shown only after its fact check passes against the numbers on the page.
@@ -64,7 +68,7 @@ test('the judge build reads only synthetic files below the host subdirectory',as
   await expect(page.locator('button.moment-row')).toHaveCount(10);
   await expect(page.locator('.plot-mark')).toHaveCount(10);
   expect([...files].sort()).toEqual([
-    'briefs','patterns','points/101','points/102','points/103','scout',
+    'briefs','drafts','patterns','points/101','points/102','points/103','scout',
     'series/101','series/102','series/103','teams','vods'
   ].map(key=>'api/'+key+'.json'));
   expect(failures).toEqual([]);

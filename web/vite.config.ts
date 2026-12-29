@@ -1,5 +1,6 @@
 import {scoutGame,type ScoutGame} from '../src/scout.js';
 import {demoDraft} from '../scripts/demo-drafts.js';
+import {demoJungle} from '../scripts/demo-jungle.js';
 import {loadSeries} from '../src/load.js';
 import {detectMoments} from '../src/detect.js';
 import {describeGame,type Match} from '../src/patterns.js';
@@ -66,7 +67,11 @@ const localDataApi: Plugin = { name: 'turning-point-local-data', configureServer
     try {
       let payload: string;
       if (url.pathname === '/vod-anchor') payload = JSON.stringify(await autoAnchor(url).catch(() => ({ anchor: null, reason: 'Automatic start failed. Use Sync instead.' })));
-      else if (url.pathname === '/vods') payload = await readFile(resolve(project, 'data/vods.json'), 'utf8');
+      else if (url.pathname === '/vods') {
+        // Hand-checked starts first; the wiki list fills in other teams' broadcasts.
+        const lists = await Promise.all(['data/vods.json', 'data/vods-wiki.json'].map(f => readFile(resolve(project, f), 'utf8').then(JSON.parse)));
+        payload = JSON.stringify(lists.flat());
+      }
       else if (url.pathname === '/scout') payload=await readScout('index.json');
       // AI prep packs written ahead of time by an agent and checked by scripts/brief.ts. Local only.
       else if (url.pathname === '/briefs') payload=await readFile(resolve(project,'out/brief/briefs.json'),'utf8').catch(()=>'{}');
@@ -99,13 +104,15 @@ async function syntheticApi():Promise<Plugin>{
     const info={seriesId:id,date:'2026-01-0'+(104-Number(id)),opponent:'Red Demo',tournament:title};
     for(const g of timeline.games){
       const {sides,draft,selections,rolePicks,patch}=demoDraft(id,g.gameNumber);
-      scout.push(scoutGame(info,g,points,sides,patch,draft,selections,rolePicks));
+      scout.push(scoutGame(info,g,points,sides,patch,draft,selections,rolePicks,[],demoJungle(id,g.gameNumber,draft,sides,g.kills)));
     }
     for(const g of timeline.games)matches.push(describeGame(info,g,points,'Blue Demo'));
   }
   data.set('/scout',scout);
   // Prep packs for the two fictional teams, checked against the evidence by web/test/brief.test.ts.
   data.set('/briefs',JSON.parse(await readFile(resolve(project,'web/briefs/demo.json'),'utf8')));
+  // Real drafts with an open licence. No GRID data.
+  data.set('/drafts',JSON.parse(await readFile(resolve(project,'data/public-drafts.json'),'utf8')));
   data.set('/patterns',{summary:{failedSeries:0},matches});
   return {
     name:'synthetic-only',
